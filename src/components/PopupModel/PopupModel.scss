@@ -1,0 +1,40 @@
+.popup-model {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba($color: #292929, $alpha: 0.2);
+    backdrop-filter: blur(3px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .content {
+        width: 650px;
+        height: 550px;
+        background-color: #FFF;
+        border-radius: 20px;
+        padding: 20px;
+        overflow: auto;
+        position: relative;
+
+        .close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--main_color);
+            color: #FFF;
+            border: none;
+            width: 30px;
+            height: 30px;
+            font-size: 17px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+    }
+}

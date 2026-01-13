@@ -1,0 +1,116 @@
+:root {
+    --main_color: #1991D7;
+    --secondary_color: #33A1E0;
+    --therd_color: #B4E4FF;
+}
+
+* {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    text-decoration: none;
+    box-sizing: border-box;
+    outline: none;
+}
+
+body,
+input,
+textarea,
+button {
+    font-family: "Tajawal", sans-serif;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--second_color);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: no-drop !important;
+}
+
+.head-page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+
+    h2 {
+        font-size: 25px;
+        color: var(--main_color);
+    }
+
+    >button,
+    a {
+        width: 170px;
+        padding-block: 8px;
+        border: none;
+        background-color: var(--main_color);
+        color: #FFF;
+        font-size: 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: center;
+    }
+}
+
+.table {
+    .control {
+        .loading-btn {
+            color: var(--main_color) !important;
+        }
+
+        .list-more {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: none;
+                background-color: transparent;
+                font-size: 17px;
+                cursor: pointer;
+
+                &:first-of-type {
+                    color: #fd7e14;
+                    font-size: 20px;
+                }
+
+                &:nth-of-type(2) {
+                    color: #198754;
+                    font-size: 20px;
+                }
+
+                &:last-of-type {
+                    color: #dc3545;
+                }
+            }
+        }
+    }
+
+    .img {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        width: 100px;
+        height: 70px;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+}
+
+.tox-tinymce {
+    z-index: 0;
+}

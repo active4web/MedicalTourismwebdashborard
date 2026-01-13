@@ -1,0 +1,65 @@
+.header {
+    height: 60px;
+    padding-inline: 20px;
+    border-bottom: 2px solid var(--main_color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    h3 {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    >button {
+        font-size: 16px;
+        padding-block: 7px;
+        border: none;
+        background-color: var(--main_color);
+        color: #FFF;
+        border-radius: 5px;
+        cursor: pointer;
+        padding-inline: 25px;
+    }
+
+    .popup-model {
+        .content {
+            height: 370px;
+            padding: 30px;
+
+            .profile {
+                h2 {
+                    text-align: center;
+                    font-size: 22px;
+                }
+
+                form {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 15px;
+                    margin-top: 20px;
+
+                    input {
+                        padding: 7px 10px;
+                        font-size: 15px;
+                        border: 1px solid #DDD;
+                    }
+
+                    button {
+                        font-size: 16px;
+                        padding-block: 7px;
+                        border: none;
+                        background-color: var(--main_color);
+                        color: #FFF;
+                        border-radius: 5px;
+                        cursor: pointer;
+                        padding-inline: 25px;
+                    }
+                }
+            }
+        }
+    }
+}

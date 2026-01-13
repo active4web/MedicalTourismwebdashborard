@@ -1,0 +1,98 @@
+.side-bar {
+    width: 250px;
+    background-color: var(--main_color);
+    padding: 0 15px 25px 15px;
+    height: 100%;
+    color: #FFF;
+    overflow: auto;
+
+    .head {
+        text-align: center;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        h2 {
+            font-size: 20px;
+        }
+    }
+
+    .sidebar-links {
+        border: none !important;
+        font-size: 17px;
+        font-weight: 500;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .css-jun1iy,
+        .css-wx7wi4 {
+            margin: 0;
+        }
+
+        .ps-menu-root {
+            >.css-ewdv3l {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .css-dip3t8,
+        .css-18unl23 {
+            background-color: transparent;
+        }
+
+        .css-18unl23 {
+            font-size: 16px;
+            margin-inline: 5px;
+        }
+
+        .css-1654oxy>.ps-menu-button,
+        .css-16jesut>.ps-menu-button,
+        .css-1tqrhto>.ps-menu-button,
+        .css-1t8x7v1>.ps-menu-button,
+        .css-14xmt93>.ps-menu-button {
+            padding-inline: 5px;
+        }
+
+        .css-1cuxlhl {
+            display: none !important;
+        }
+
+        .ps-menuitem-root {
+            background-color: var(--main_color);
+        }
+
+        .css-16jesut>.ps-menu-button:hover,
+        .css-1tqrhto>.ps-menu-button:hover,
+        .css-1t8x7v1>.ps-menu-button:hover,
+        .ps-menu-button.ps-active {
+            background: linear-gradient(135deg, #2AABE2 0%, #6ECFF6 100%);
+            color: #FFF;
+        }
+
+        .menu-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+        }
+
+        .submenu-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .ps-menu-button.ps-open {
+            .submenu-arrow {
+                transform: rotate(180deg);
+            }
+        }
+    }
+}
