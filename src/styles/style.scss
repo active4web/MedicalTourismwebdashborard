@@ -46,8 +46,8 @@ button:disabled {
 
     >button,
     a {
-        width: 170px;
-        padding-block: 8px;
+        width: fit-content;
+        padding: 8px 20px;
         border: none;
         background-color: var(--main_color);
         color: #FFF;
@@ -75,20 +75,22 @@ button:disabled {
                 justify-content: center;
                 border: none;
                 background-color: transparent;
-                font-size: 17px;
                 cursor: pointer;
 
-                &:first-of-type {
+                svg {
+                    width: 20px;
+                    height: 20px;
+                }
+
+                &.show {
                     color: #fd7e14;
-                    font-size: 20px;
                 }
 
-                &:nth-of-type(2) {
+                &.edit {
                     color: #198754;
-                    font-size: 20px;
                 }
 
-                &:last-of-type {
+                &.del {
                     color: #dc3545;
                 }
             }
@@ -101,7 +103,7 @@ button:disabled {
         justify-content: center;
         padding: 10px;
         width: 100px;
-        height: 70px;
+        height: 60px;
 
         img {
             width: 100%;

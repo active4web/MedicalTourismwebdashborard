@@ -46,14 +46,14 @@ const SideBar = () => {
             id: 4,
             title: "استشارات العملاء",
             icon: <Users />,
-            path: "/clients",
+            path: "/customer-consulting",
             permission: true,
         },
         {
             id: 5,
             title: "عملاء التواصل",
             icon: <Mail />,
-            path: "/contact",
+            path: "/communication-clients",
             permission: true,
         },
         // {

@@ -5,6 +5,9 @@ import Page404 from "../pages/Page404/Page404";
 import Login from "../pages/Login/Login";
 import ProtectedLogin from "../components/ProtectedLogin/ProtectedLogin";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
+import Services from "../pages/Services/Services";
+import CustomerConsulting from "../pages/CustomerConsulting/CustomerConsulting";
+import CommunicationClients from "../pages/CommunicationClients/CommunicationClients";
 
 const routes = createBrowserRouter([
     {
@@ -30,6 +33,30 @@ const routes = createBrowserRouter([
             {
                 path: "*",
                 element: <Page404 />
+            },
+            {
+                path: "/services",
+                element: (
+                    <ProtectedRoute namePerm="active">
+                        <Services />
+                    </ProtectedRoute>
+                )
+            },
+            {
+                path: "/customer-consulting",
+                element: (
+                    <ProtectedRoute namePerm="active">
+                        <CustomerConsulting />
+                    </ProtectedRoute>
+                )
+            },
+            {
+                path: "/communication-clients",
+                element: (
+                    <ProtectedRoute namePerm="active">
+                        <CommunicationClients />
+                    </ProtectedRoute>
+                )
             },
         ]
     }
