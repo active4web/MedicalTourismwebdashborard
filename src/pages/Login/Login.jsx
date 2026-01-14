@@ -14,7 +14,7 @@ const Login = () => {
     return (
         <div className="login">
             <div className="form">
-                <h2>لوحة تحكم أكتيف فور ويب</h2>
+                <h2>لوحة تحكم منصة سياحة علاجية</h2>
                 <p>تسجيل دخول</p>
 
                 <form onSubmit={handleSubmit}>
