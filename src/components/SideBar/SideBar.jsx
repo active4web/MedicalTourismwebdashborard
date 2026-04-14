@@ -2,7 +2,7 @@ import "./SideBar.scss";
 import { Link, useLocation } from "react-router-dom";
 import { Sidebar, Menu, MenuItem, SubMenu } from 'react-pro-sidebar';
 import { useEffect, useState } from "react";
-import { Briefcase, ChevronDown, FileText, Folder, Home, Info, LayoutDashboard, Mail, Settings, Share2, UserCheck, UserPlus, Users } from "lucide-react";
+import { Briefcase, ChevronDown, Home, Mail, Users } from "lucide-react";
 
 const SideBar = () => {
     const location = useLocation();
@@ -35,59 +35,20 @@ const SideBar = () => {
             path: "/services",
             permission: true,
         },
-        // {
-        //     id: 3,
-        //     title: "المقالات",
-        //     icon: <FileText />,
-        //     path: "/blogs",
-        //     permission: true,
-        // },
         {
-            id: 4,
+            id: 3,
             title: "استشارات العملاء",
             icon: <Users />,
             path: "/customer-consulting",
             permission: true,
         },
         {
-            id: 5,
+            id: 4,
             title: "عملاء التواصل",
             icon: <Mail />,
             path: "/communication-clients",
             permission: true,
         },
-        // {
-        //     id: 6,
-        //     title: "ادارة المحتوى",
-        //     icon: <LayoutDashboard />,
-        //     path: "/content-management",
-        //     permission: true,
-        //     sub: [
-        //         {
-        //             id: 1,
-        //             title: "من نحن",
-        //             icon: <Info />,
-        //             path: "about",
-        //             permission: true,
-        //         },
-        //     ]
-        // },
-        // {
-        //     id: 7,
-        //     title: "اعدادات",
-        //     icon: <Settings />,
-        //     path: "/settings",
-        //     permission: true,
-        //     sub: [
-        //         {
-        //             id: 1,
-        //             title: "المستخدمين",
-        //             icon: <UserPlus />,
-        //             path: "contacts-type",
-        //             permission: true,
-        //         },
-        //     ]
-        // },
     ];
 
     return (
