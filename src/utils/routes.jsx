@@ -12,6 +12,9 @@ import CustomerConsulting from "../pages/CustomerConsulting/CustomerConsulting";
 import CommunicationClients from "../pages/CommunicationClients/CommunicationClients";
 import UsersPermissions from "../pages/UsersPermissions/UsersPermissions";
 import NotificationsFaqs from "../pages/NotificationsFaqs/NotificationsFaqs";
+import MedicalCases from "../pages/MedicalCases/MedicalCases";
+import ProviderApprovals from "../pages/ProviderApprovals/ProviderApprovals";
+import PricingRules from "../pages/PricingRules/PricingRules";
 
 const routes = createBrowserRouter([
     {
@@ -63,6 +66,30 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="manage_consultations">
                         <CustomerConsulting />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/medical-cases",
+                element: (
+                    <ProtectedRoute namePerm="manage_consultations">
+                        <MedicalCases />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/provider-approvals",
+                element: (
+                    <ProtectedRoute namePerm="manage_partners">
+                        <ProviderApprovals />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/pricing-rules",
+                element: (
+                    <ProtectedRoute namePerm="manage_packages">
+                        <PricingRules />
                     </ProtectedRoute>
                 ),
             },

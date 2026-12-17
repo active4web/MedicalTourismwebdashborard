@@ -2,9 +2,12 @@ import "./SideBar.scss";
 import { Link, useLocation } from "react-router-dom";
 import { Sidebar, Menu, MenuItem } from "react-pro-sidebar";
 import {
+    BadgeCheck,
     Bell,
     Briefcase,
     Building2,
+    Calculator,
+    ClipboardList,
     Home,
     Mail,
     Package,
@@ -52,6 +55,27 @@ const SideBar = ({ onNavigate }) => {
             icon: <Users size={18} />,
             path: "/customer-consulting",
             permission: hasPermission(user, "manage_consultations"),
+        },
+        {
+            id: 9,
+            title: "الحالات وعروض الأسعار",
+            icon: <ClipboardList size={18} />,
+            path: "/medical-cases",
+            permission: hasPermission(user, "manage_consultations"),
+        },
+        {
+            id: 10,
+            title: "اعتماد مقدمي الخدمات",
+            icon: <BadgeCheck size={18} />,
+            path: "/provider-approvals",
+            permission: hasPermission(user, "manage_partners"),
+        },
+        {
+            id: 11,
+            title: "أسعار حاسبة الباقات",
+            icon: <Calculator size={18} />,
+            path: "/pricing-rules",
+            permission: hasPermission(user, "manage_packages"),
         },
         {
             id: 6,
