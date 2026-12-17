@@ -14,6 +14,10 @@ import UsersPermissions from "../pages/UsersPermissions/UsersPermissions";
 import NotificationsFaqs from "../pages/NotificationsFaqs/NotificationsFaqs";
 import MedicalCases from "../pages/MedicalCases/MedicalCases";
 import ProviderApprovals from "../pages/ProviderApprovals/ProviderApprovals";
+import ProviderTypes from "../pages/ProviderTypes/ProviderTypes";
+import ProviderPackages from "../pages/ProviderPackages/ProviderPackages";
+import FinanceSettlements from "../pages/FinanceSettlements/FinanceSettlements";
+import SupportTickets from "../pages/SupportTickets/SupportTickets";
 import PricingRules from "../pages/PricingRules/PricingRules";
 import AuditLogs from "../pages/AuditLogs/AuditLogs";
 
@@ -83,7 +87,7 @@ const routes = createBrowserRouter([
             {
                 path: "/audit-logs",
                 element: (
-                    <ProtectedRoute namePerm="manage_consultations">
+                    <ProtectedRoute namePerm={["view_audit_logs", "manage_consultations"]}>
                         <AuditLogs />
                     </ProtectedRoute>
                 ),
@@ -91,8 +95,40 @@ const routes = createBrowserRouter([
             {
                 path: "/provider-approvals",
                 element: (
-                    <ProtectedRoute namePerm="manage_partners">
+                    <ProtectedRoute namePerm="view_providers">
                         <ProviderApprovals />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/provider-types",
+                element: (
+                    <ProtectedRoute namePerm="manage_provider_types">
+                        <ProviderTypes />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/provider-packages",
+                element: (
+                    <ProtectedRoute namePerm="approve_packages">
+                        <ProviderPackages />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/finance",
+                element: (
+                    <ProtectedRoute namePerm="view_finance">
+                        <FinanceSettlements />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/support-tickets",
+                element: (
+                    <ProtectedRoute namePerm="manage_support_tickets">
+                        <SupportTickets />
                     </ProtectedRoute>
                 ),
             },

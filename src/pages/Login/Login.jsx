@@ -9,6 +9,8 @@ const Login = () => {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [requires2fa, setRequires2fa] = useState(false);
+    const [twoFactorCode, setTwoFactorCode] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e) => {
@@ -27,8 +29,15 @@ const Login = () => {
                     email: email.trim(),
                     password,
                     panel: "admin",
+                    ...(requires2fa ? { two_factor_code: twoFactorCode.trim() } : {}),
                 },
             });
+
+            if (res.data?.requires_2fa) {
+                setRequires2fa(true);
+                toast.info("تم إصدار رمز التحقق بخطوتين (6 أرقام)، برجاء إدخاله للمتابعة.");
+                return;
+            }
 
             setUserToken(res.data.token);
             setAuthUser(res.data.user);
@@ -66,8 +75,18 @@ const Login = () => {
                         autoComplete="current-password"
                         required
                     />
+                    {requires2fa && (
+                        <input
+                            type="text"
+                            placeholder="رمز التحقق بخطوتين (6 أرقام)"
+                            value={twoFactorCode}
+                            onChange={(e) => setTwoFactorCode(e.target.value)}
+                            maxLength={6}
+                            required
+                        />
+                    )}
                     <button type="submit" disabled={loading}>
-                        {loading ? "جاري الدخول..." : "دخول"}
+                        {loading ? "جاري الدخول..." : requires2fa ? "تأكيد رمز التحقق" : "دخول"}
                     </button>
                 </form>
             </div>

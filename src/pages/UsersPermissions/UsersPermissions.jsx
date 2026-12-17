@@ -9,11 +9,23 @@ import SmallLoad from "../../components/SmallLoad/SmallLoad";
 
 const PERMISSION_LABELS = {
     view_overview: "عرض الإحصائيات الرئيسية",
-    manage_consultations: "إدارة الاستشارات",
+    manage_consultations: "إدارة الاستشارات والحالات",
+    assign_cases: "توزيع الحالات ومشاركة الملفات الطبية",
     manage_messages: "إدارة رسائل التواصل",
-    manage_users: "إدارة المستخدمين والصلاحيات",
+    manage_support_tickets: "إدارة تذاكر الدعم الفني والمالي",
+    manage_users: "إدارة المستخدمين والأدوار",
     manage_settings: "إعدادات المنصة",
     manage_notifications: "إشعارات التطبيق",
+    view_audit_logs: "عرض سجل التدقيق الشامل",
+    export_data: "تصدير التقارير والبيانات",
+    hard_delete_records: "حذف نهائي للسجلات (سوبر أدمن فقط)",
+    view_providers: "عرض مقدمي الخدمة",
+    approve_providers: "اعتماد / رفض / طلب مستندات مقدمي الخدمة",
+    suspend_providers: "إيقاف / أرشفة مقدمي الخدمة",
+    manage_provider_types: "إدارة تصنيفات وأنواع مقدمي الخدمة",
+    approve_packages: "اعتماد باقات وأسعار مقدمي الخدمة",
+    view_finance: "عرض المحاسبة والعمولات والتسويات",
+    manage_finance: "إدارة العمولات والتسويات والمرتجعات",
     manage_categories: "إدارة الأقسام الرئيسية",
     manage_services: "إدارة الخدمات الطبية",
     manage_partners: "إدارة الشركاء والمستشفيات",
@@ -24,12 +36,16 @@ const PERMISSION_LABELS = {
 };
 
 const ROLE_LABELS = {
-    admin: "مدير عام (كامل الصلاحيات)",
-    manager: "مدير عمليات",
+    admin: "سوبر أدمن (كامل الصلاحيات)",
+    manager: "مدير منصة",
+    coordinator: "منسق عام",
+    case_manager: "مدير حالة طبية",
+    accountant: "محاسب (مالية وعمولات فقط)",
+    support: "دعم فني",
+    provider_reviewer: "مراجع مقدمي خدمة",
     editor: "محرر محتوى",
-    coordinator: "منسق طبي",
     user: "مريض / مستخدم",
-    provider: "مزود خدمة / مستشفى",
+    provider: "مقدم خدمة",
     broker: "وسيط / وكالة",
 };
 
@@ -45,7 +61,7 @@ const emptyForm = {
 
 const UsersPermissions = () => {
     const [items, setItems] = useState([]);
-    const [permGroups, setPermGroups] = useState({ admin: [], content: [] });
+    const [permGroups, setPermGroups] = useState({ admin: [], providers: [], finance: [], content: [] });
     const [roleDefaults, setRoleDefaults] = useState({});
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
@@ -59,7 +75,7 @@ const UsersPermissions = () => {
         try {
             const res = await apiRequest("/admin/users");
             setItems(res.data?.items || []);
-            setPermGroups(res.data?.permission_groups || { admin: [], content: [] });
+            setPermGroups(res.data?.permission_groups || { admin: [], providers: [], finance: [], content: [] });
             setRoleDefaults(res.data?.role_defaults || {});
         } catch (err) {
             toast.error(err.message);
@@ -165,7 +181,7 @@ const UsersPermissions = () => {
         }
     };
 
-    const isAdminRole = ["admin", "manager", "editor", "coordinator"].includes(form.role);
+    const isAdminRole = ["admin", "manager", "coordinator", "case_manager", "accountant", "support", "provider_reviewer", "editor"].includes(form.role);
 
     const columns = [
         { name: "الاسم", selector: (r) => r.name, minWidth: "130px", wrap: true },
@@ -312,6 +328,40 @@ const UsersPermissions = () => {
                                                         form.role === "admin" ||
                                                         form.permissions.includes(p)
                                                     }
+                                                    onChange={() => togglePerm(p)}
+                                                />
+                                                {PERMISSION_LABELS[p] || p}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="perm-group">
+                                    <h4>صلاحيات مقدمي الخدمة والباقات</h4>
+                                    <div className="perm-grid">
+                                        {(permGroups.providers || []).map((p) => (
+                                            <label className="checkbox-row" key={p}>
+                                                <input
+                                                    type="checkbox"
+                                                    disabled={form.role === "admin"}
+                                                    checked={form.role === "admin" || form.permissions.includes(p)}
+                                                    onChange={() => togglePerm(p)}
+                                                />
+                                                {PERMISSION_LABELS[p] || p}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="perm-group">
+                                    <h4>صلاحيات المحاسبة والعمولات</h4>
+                                    <div className="perm-grid">
+                                        {(permGroups.finance || []).map((p) => (
+                                            <label className="checkbox-row" key={p}>
+                                                <input
+                                                    type="checkbox"
+                                                    disabled={form.role === "admin"}
+                                                    checked={form.role === "admin" || form.permissions.includes(p)}
                                                     onChange={() => togglePerm(p)}
                                                 />
                                                 {PERMISSION_LABELS[p] || p}

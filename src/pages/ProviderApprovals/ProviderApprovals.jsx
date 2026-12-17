@@ -1,56 +1,97 @@
 import { useCallback, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
-import { CheckCircle, Eye, XCircle } from "lucide-react";
+import { Ban, CheckCircle, Download, Eye, FileWarning, XCircle } from "lucide-react";
 import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
-import { apiRequest } from "../../api/client";
+import { apiRequest, downloadProtectedFile } from "../../api/client";
+import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
 import PopupModel from "../../components/PopupModel/PopupModel";
 
 const SECTORS = {
-    medical: "طبي (مستشفى/مركز)",
+    medical: "طبي",
     hospitality: "فندقي وإقامة",
     logistics: "لوجستي وانتقالات",
-    tourism: "سياحي وترفيهي",
-    language: "ترجمة ومرافقة لغوية",
+    tourism: "سياحي",
+    language: "لغوي ومرافقة",
+};
+
+const STATUS_LABELS = {
+    draft: "مسودة",
+    pending: "قيد المراجعة",
+    approved: "معتمد",
+    rejected: "مرفوض",
+    suspended: "موقوف",
+    needs_documents: "مطلوب مستندات",
 };
 
 const ProviderApprovals = () => {
+    const user = getAuthUser();
+    const canApprove = hasPermission(user, "approve_providers");
+    const canSuspend = hasPermission(user, "suspend_providers");
+    const canFinance = hasPermission(user, "manage_finance");
+
     const [items, setItems] = useState([]);
+    const [providerTypes, setProviderTypes] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState("");
     const [sectorFilter, setSectorFilter] = useState("");
+    const [typeFilter, setTypeFilter] = useState("");
+    const [countryFilter, setCountryFilter] = useState("");
+    const [specialtyFilter, setSpecialtyFilter] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
     const [selected, setSelected] = useState(null);
     const [reviewNotes, setReviewNotes] = useState("");
+    const [commissionRate, setCommissionRate] = useState("15");
     const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        apiRequest("/provider-types?lang=ar")
+            .then((res) => setProviderTypes(res.data || []))
+            .catch(() => setProviderTypes([]));
+    }, []);
 
     const loadData = useCallback(async () => {
         setLoading(true);
         try {
             const params = new URLSearchParams();
+            if (search.trim()) params.set("search", search.trim());
             if (sectorFilter) params.set("sector", sectorFilter);
+            if (typeFilter) params.set("provider_type_id", typeFilter);
+            if (countryFilter.trim()) params.set("country", countryFilter.trim());
+            if (specialtyFilter.trim()) params.set("specialty", specialtyFilter.trim());
             if (statusFilter) params.set("status", statusFilter);
             const qs = params.toString() ? `?${params.toString()}` : "";
-            const res = await apiRequest(`/admin/provider-applications${qs}`);
+            const res = await apiRequest(`/admin/providers${qs}`);
             setItems(res.data || []);
         } catch (err) {
             toast.error(err.message);
         } finally {
             setLoading(false);
         }
-    }, [sectorFilter, statusFilter]);
+    }, [search, sectorFilter, typeFilter, countryFilter, specialtyFilter, statusFilter]);
 
     useEffect(() => {
         loadData();
     }, [loadData]);
 
+    const openDetails = (row) => {
+        setSelected(row);
+        setReviewNotes(row.review_notes || "");
+        setCommissionRate(String(row.commission_rate ?? 15));
+    };
+
     const review = async (id, status, notes = "") => {
+        if (["rejected", "suspended", "needs_documents"].includes(status) && !notes.trim()) {
+            toast.error("برجاء إدخال سبب واضح في حقل الملاحظات أولاً.");
+            return;
+        }
         setSaving(true);
         try {
-            await apiRequest(`/admin/provider-applications/${id}/review`, {
+            await apiRequest(`/admin/providers/${id}/review`, {
                 method: "PATCH",
                 body: { status, review_notes: notes },
             });
-            toast.success(status === "approved" ? "تم اعتماد مقدم الخدمة." : "تم تحديث حالة الطلب.");
+            toast.success("تم تحديث حالة مقدم الخدمة وتسجيل العملية في سجل التدقيق.");
             setSelected(null);
             loadData();
         } catch (err) {
@@ -60,83 +101,114 @@ const ProviderApprovals = () => {
         }
     };
 
+    const saveCommission = async () => {
+        if (!selected) return;
+        setSaving(true);
+        try {
+            await apiRequest(`/admin/providers/${selected.id}/commission`, {
+                method: "PATCH",
+                body: { commission_rate: Number(commissionRate), reason: "تحديث نسبة التعاقد من لوحة الأدمن" },
+            });
+            toast.success("تم تحديث نسبة العمولة التعاقدية.");
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const columns = [
-        { name: "المؤسسة / المزود", selector: (r) => r.organization_name, minWidth: "170px", wrap: true },
-        { name: "القطاع", selector: (r) => SECTORS[r.sector] || r.sector, minWidth: "145px", wrap: true },
-        { name: "المدينة / التصنيف", selector: (r) => `${r.city || "—"} ${r.medical_tier ? `(${r.medical_tier})` : ""}`, minWidth: "130px" },
-        { name: "رقم الترخيص", selector: (r) => r.license_number || "—", width: "140px" },
+        { name: "المؤسسة / مقدم الخدمة", selector: (r) => r.organization_name, minWidth: "170px", wrap: true },
+        { name: "النوع", selector: (r) => r.provider_type?.name_ar || SECTORS[r.sector] || r.sector, minWidth: "130px", wrap: true },
+        { name: "الدولة / المدينة", selector: (r) => `${r.country || "—"} / ${r.city || "—"}`, minWidth: "130px" },
+        { name: "التخصص", selector: (r) => r.specialty || "—", minWidth: "120px", wrap: true },
+        { name: "الترخيص", selector: (r) => r.license_number || "—", width: "125px" },
         {
             name: "الحالة",
             cell: (r) => (
-                <span className={`mt-badge ${r.status === "approved" ? "active" : r.status === "rejected" ? "inactive" : "pending"}`}>
-                    {r.status}
+                <span className={`mt-badge ${r.status === "approved" ? "active" : ["rejected", "suspended"].includes(r.status) ? "inactive" : "pending"}`}>
+                    {STATUS_LABELS[r.status] || r.status}
                 </span>
             ),
-            width: "100px",
+            width: "115px",
         },
         {
-            name: "مراجعة الجودة",
+            name: "تحكم",
             cell: (r) => (
                 <div className="control">
                     <div className="list-more">
-                        <button
-                            className="show"
-                            title="عرض"
-                            onClick={() => {
-                                setSelected(r);
-                                setReviewNotes(r.review_notes || "");
-                            }}
-                        >
+                        <button className="show" title="مراجعة كاملة" onClick={() => openDetails(r)}>
                             <Eye />
                         </button>
-                        <button
-                            className="edit"
-                            title="اعتماد"
-                            onClick={() => review(r.id, "approved", "تم اعتماد التراخيص")}
-                        >
-                            <CheckCircle />
-                        </button>
-                        <button
-                            className="del"
-                            title="رفض"
-                            onClick={() => review(r.id, "rejected", "مطلوب استكمال التراخيص")}
-                        >
-                            <XCircle />
-                        </button>
+                        {canApprove && (
+                            <button className="edit" title="اعتماد" onClick={() => review(r.id, "approved", "تم التحقق والاعتماد")}>
+                                <CheckCircle />
+                            </button>
+                        )}
+                        {canSuspend && (
+                            <button className="del" title="إيقاف" onClick={() => openDetails(r)}>
+                                <Ban />
+                            </button>
+                        )}
                     </div>
                 </div>
             ),
-            width: "130px",
+            width: "120px",
         },
     ];
 
     return (
         <div className="provider-approvals-page">
             <div className="head-page">
-                <h2>اعتماد مقدمي الخدمات (5 قطاعات) ({items.length})</h2>
+                <h2>إدارة واعتماد مقدمي الخدمة ({items.length})</h2>
             </div>
 
-            <div className="mt-filters">
+            <div className="mt-filters" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <input
+                    type="text"
+                    placeholder="بحث بالاسم، الإيميل، الترخيص، المدينة..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
                 <select value={sectorFilter} onChange={(e) => setSectorFilter(e.target.value)}>
                     <option value="">كل القطاعات</option>
                     {Object.entries(SECTORS).map(([k, v]) => (
-                        <option key={k} value={k}>
-                            {v}
-                        </option>
+                        <option key={k} value={k}>{v}</option>
                     ))}
                 </select>
+                <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                    <option value="">كل الأنواع</option>
+                    {providerTypes.map((pt) => (
+                        <option key={pt.id} value={pt.id}>{pt.name_ar}</option>
+                    ))}
+                </select>
+                <input
+                    type="text"
+                    placeholder="الدولة (مثلاً Egypt)"
+                    value={countryFilter}
+                    onChange={(e) => setCountryFilter(e.target.value)}
+                    style={{ maxWidth: 150 }}
+                />
+                <input
+                    type="text"
+                    placeholder="التخصص"
+                    value={specialtyFilter}
+                    onChange={(e) => setSpecialtyFilter(e.target.value)}
+                    style={{ maxWidth: 150 }}
+                />
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                     <option value="">كل الحالات</option>
-                    <option value="pending">بانتظار المراجعة</option>
-                    <option value="approved">معتمد</option>
-                    <option value="rejected">مرفوض</option>
+                    {Object.entries(STATUS_LABELS).map(([k, v]) => (
+                        <option key={k} value={k}>{v}</option>
+                    ))}
                 </select>
             </div>
 
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد طلبات اعتماد حالياً"
+                    noDataComponent="لا يوجد مقدمو خدمة مطابقون للفلتر."
                     columns={columns}
                     data={items}
                     pagination
@@ -147,61 +219,80 @@ const ProviderApprovals = () => {
             {selected && (
                 <PopupModel closePopup={() => setSelected(null)}>
                     <div className="mt-modal-form">
-                        <h2>مراجعة طلب اعتماد: {selected.organization_name}</h2>
+                        <h2>مراجعة مقدم الخدمة: {selected.organization_name}</h2>
                         <p>
-                            <strong>القطاع:</strong> {SECTORS[selected.sector] || selected.sector} |{" "}
-                            <strong>الترخيص:</strong> {selected.license_number || "—"}
+                            <strong>الحساب:</strong> {selected.user?.name} ({selected.user?.email}) |{" "}
+                            <strong>الحالة:</strong> {STATUS_LABELS[selected.status] || selected.status}
                         </p>
                         <p>
-                            <strong>التخصص:</strong> {selected.specialty || "—"} |{" "}
-                            <strong>المستوى الطبي:</strong> {selected.medical_tier || "—"} |{" "}
-                            <strong>فندقي:</strong> {selected.hotel_stars || "—"} نجوم
+                            <strong>النوع:</strong> {selected.provider_type?.name_ar || selected.sector} |{" "}
+                            <strong>الدولة/المدينة:</strong> {selected.country} — {selected.city || "—"} |{" "}
+                            <strong>التخصص:</strong> {selected.specialty || "—"}
                         </p>
                         <p>
-                            <strong>نبذة:</strong> {selected.about || "—"}
+                            <strong>رقم الترخيص:</strong> {selected.license_number || "—"} |{" "}
+                            <strong>استقبال مطار:</strong> {selected.airport_pickup ? "متاح" : "غير متاح"}
                         </p>
+                        {selected.license_document_path && (
+                            <button
+                                type="button"
+                                onClick={() => downloadProtectedFile(`/admin/providers/${selected.id}/license`, `license-${selected.id}.pdf`)}
+                                style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10, padding: "7px 12px", borderRadius: 8, cursor: "pointer" }}
+                            >
+                                <Download size={15} /> تحميل مستند الترخيص (مسجل في التدقيق)
+                            </button>
+                        )}
+                        {selected.pending_changes && (
+                            <div style={{ background: "#fef3c7", color: "#92400e", padding: 10, borderRadius: 8, marginBottom: 10, fontSize: 13 }}>
+                                <strong>تعديلات حساسة بانتظار المراجعة:</strong>{" "}
+                                {Object.keys(selected.pending_changes).join("، ")}
+                            </div>
+                        )}
+                        <p><strong>نبذة:</strong> {selected.about || "—"}</p>
+
+                        {canFinance && (
+                            <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginBottom: 12, padding: 10, background: "#f8fafc", borderRadius: 8 }}>
+                                <label style={{ flex: 1 }}>
+                                    نسبة عمولة التعاقد (%)
+                                    <input
+                                        type="number"
+                                        step="0.5"
+                                        min="0"
+                                        max="50"
+                                        value={commissionRate}
+                                        onChange={(e) => setCommissionRate(e.target.value)}
+                                    />
+                                </label>
+                                <button type="button" disabled={saving} onClick={saveCommission} style={{ padding: "10px 14px", cursor: "pointer" }}>
+                                    حفظ العمولة
+                                </button>
+                            </div>
+                        )}
+
                         <label>
-                            ملاحظات لجنة الجودة
-                            <textarea
-                                value={reviewNotes}
-                                onChange={(e) => setReviewNotes(e.target.value)}
-                            />
+                            ملاحظات المراجعة / سبب الرفض أو الإيقاف أو طلب المستندات
+                            <textarea value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} />
                         </label>
-                        <div style={{ display: "flex", gap: 10 }}>
-                            <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => review(selected.id, "approved", reviewNotes)}
-                                style={{
-                                    flex: 1,
-                                    padding: "10px",
-                                    background: "#16a34a",
-                                    color: "#fff",
-                                    border: "none",
-                                    borderRadius: 8,
-                                    cursor: "pointer",
-                                    fontWeight: 700,
-                                }}
-                            >
-                                اعتماد المزود
-                            </button>
-                            <button
-                                type="button"
-                                disabled={saving}
-                                onClick={() => review(selected.id, "rejected", reviewNotes)}
-                                style={{
-                                    flex: 1,
-                                    padding: "10px",
-                                    background: "#dc2626",
-                                    color: "#fff",
-                                    border: "none",
-                                    borderRadius: 8,
-                                    cursor: "pointer",
-                                    fontWeight: 700,
-                                }}
-                            >
-                                رفض / طلب استكمال
-                            </button>
+
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                            {canApprove && (
+                                <>
+                                    <button type="button" disabled={saving} onClick={() => review(selected.id, "approved", reviewNotes)} style={{ flex: 1, padding: 10, background: "#16a34a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer" }}>
+                                        اعتماد
+                                    </button>
+                                    <button type="button" disabled={saving} onClick={() => review(selected.id, "needs_documents", reviewNotes)} style={{ flex: 1, padding: 10, background: "#d97706", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                                        <FileWarning size={15} /> طلب مستندات
+                                    </button>
+                                    <button type="button" disabled={saving} onClick={() => review(selected.id, "rejected", reviewNotes)} style={{ flex: 1, padding: 10, background: "#dc2626", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                                        <XCircle size={15} /> رفض
+                                    </button>
+                                </>
+                            )}
+                            {canSuspend && (
+                                <button type="button" disabled={saving} onClick={() => review(selected.id, "suspended", reviewNotes)} style={{ flex: 1, padding: 10, background: "#334155", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer" }}>
+                                    إيقاف الحساب
+                                </button>
+                            )}
                         </div>
                     </div>
                 </PopupModel>
