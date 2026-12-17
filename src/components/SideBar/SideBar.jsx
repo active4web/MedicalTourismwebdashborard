@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
 
-const SideBar = () => {
+const SideBar = ({ onNavigate }) => {
     const location = useLocation();
     const user = getAuthUser();
 
@@ -95,7 +95,7 @@ const SideBar = () => {
                                             ? location.pathname === "/"
                                             : location.pathname.startsWith(ele.path)
                                     }
-                                    component={<Link to={ele.path} />}
+                                    component={<Link to={ele.path} onClick={() => onNavigate?.()} />}
                                 >
                                     {ele.title}
                                 </MenuItem>

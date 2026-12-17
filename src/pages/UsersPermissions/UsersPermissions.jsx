@@ -168,13 +168,22 @@ const UsersPermissions = () => {
     const isAdminRole = ["admin", "manager", "editor", "coordinator"].includes(form.role);
 
     const columns = [
-        { name: "الاسم", selector: (r) => r.name, wrap: true },
-        { name: "البريد الإلكتروني", selector: (r) => r.email, wrap: true },
-        { name: "الدور", selector: (r) => ROLE_LABELS[r.role] || r.role, wrap: true },
+        { name: "الاسم", selector: (r) => r.name, minWidth: "150px", wrap: true },
+        {
+            name: "البريد الإلكتروني",
+            cell: (r) => (
+                <span dir="ltr" style={{ whiteSpace: "nowrap" }}>
+                    {r.email}
+                </span>
+            ),
+            minWidth: "225px",
+        },
+        { name: "الدور", selector: (r) => ROLE_LABELS[r.role] || r.role, minWidth: "150px", wrap: true },
         {
             name: "عدد الصلاحيات",
             selector: (r) => r.effective_permissions?.length || 0,
-            width: "120px",
+            width: "145px",
+            center: true,
         },
         {
             name: "الحالة",
@@ -257,6 +266,9 @@ const UsersPermissions = () => {
                             <label>
                                 الهاتف
                                 <input
+                                    type="tel"
+                                    dir="ltr"
+                                    style={{ textAlign: "right" }}
                                     value={form.phone}
                                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                                 />

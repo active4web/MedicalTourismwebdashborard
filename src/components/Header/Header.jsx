@@ -1,6 +1,7 @@
 import "./Header.scss";
 import PopupModel from "../PopupModel/PopupModel";
 import { useState } from "react";
+import { Menu } from "lucide-react";
 import { toast } from "react-toastify";
 import {
     getAuthUser,
@@ -17,7 +18,7 @@ const ROLE_LABELS = {
     coordinator: "منسق طبي",
 };
 
-const Header = () => {
+const Header = ({ onToggleSidebar }) => {
     const navigate = useNavigate();
     const [profile, setProfile] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -74,6 +75,15 @@ const Header = () => {
 
     return (
         <div className="header">
+            <button
+                type="button"
+                className="menu-toggle"
+                onClick={onToggleSidebar}
+                aria-label="القائمة"
+            >
+                <Menu size={20} />
+            </button>
+
             <h3>
                 <span>مستخدم: </span>
                 <span>{user?.name || "Admin"}</span>
@@ -84,24 +94,26 @@ const Header = () => {
                 )}
             </h3>
 
-            <button
-                className="logout"
-                onClick={() => {
-                    setForm({
-                        name: user?.name || "",
-                        phone: user?.phone || "",
-                        current_password: "",
-                        password: "",
-                        password_confirmation: "",
-                    });
-                    setProfile(true);
-                }}
-            >
-                الحساب
-            </button>
-            <button className="logout" onClick={handleLogout}>
-                خروج
-            </button>
+            <div className="header-actions">
+                <button
+                    className="logout"
+                    onClick={() => {
+                        setForm({
+                            name: user?.name || "",
+                            phone: user?.phone || "",
+                            current_password: "",
+                            password: "",
+                            password_confirmation: "",
+                        });
+                        setProfile(true);
+                    }}
+                >
+                    الحساب
+                </button>
+                <button className="logout" onClick={handleLogout}>
+                    خروج
+                </button>
+            </div>
 
             {profile && (
                 <PopupModel closePopup={setProfile}>
@@ -118,7 +130,9 @@ const Header = () => {
                                 required
                             />
                             <input
-                                type="text"
+                                type="tel"
+                                dir="ltr"
+                                style={{ textAlign: "right" }}
                                 name="phone"
                                 placeholder="رقم الهاتف"
                                 value={form.phone}

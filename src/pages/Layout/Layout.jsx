@@ -1,17 +1,28 @@
 import "./Layout.scss";
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import SideBar from "../../components/SideBar/SideBar";
 import Header from "../../components/Header/Header";
 
 const Layout = () => {
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
     return (
-        <div className="layout">
+        <div className={`layout ${sidebarOpen ? "sidebar-open" : ""}`}>
+            {sidebarOpen && (
+                <div
+                    className="sidebar-backdrop"
+                    onClick={() => setSidebarOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+
             <div className="side">
-                <SideBar />
+                <SideBar onNavigate={() => setSidebarOpen(false)} />
             </div>
 
             <div className="page">
-                <Header />
+                <Header onToggleSidebar={() => setSidebarOpen((v) => !v)} />
 
                 <main>
                     <Outlet />
@@ -19,6 +30,6 @@ const Layout = () => {
             </div>
         </div>
     );
-}
+};
 
 export default Layout;
