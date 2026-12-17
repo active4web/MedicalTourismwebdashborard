@@ -1,0 +1,304 @@
+import { useCallback, useEffect, useState } from "react";
+import DataTable from "react-data-table-component";
+import { Edit, Power, Trash } from "lucide-react";
+import { toast } from "react-toastify";
+import { customStyles } from "../../utils/CoustomStyle";
+import { apiRequest } from "../../api/client";
+import PopupModel from "../../components/PopupModel/PopupModel";
+import SmallLoad from "../../components/SmallLoad/SmallLoad";
+
+const emptyForm = {
+    sub_category_id: "",
+    name_ar: "",
+    name_en: "",
+    name_fr: "",
+    location_ar: "",
+    location_en: "",
+    accreditation: "",
+    short_desc_ar: "",
+    short_desc_en: "",
+    is_featured: false,
+    is_active: true,
+};
+
+const Partners = () => {
+    const [items, setItems] = useState([]);
+    const [subCategories, setSubCategories] = useState([]);
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [busyId, setBusyId] = useState(null);
+    const [showPopup, setShowPopup] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [form, setForm] = useState(emptyForm);
+    const [saving, setSaving] = useState(false);
+    const [page, setPage] = useState(1);
+    const perPage = 10;
+
+    const loadData = useCallback(async () => {
+        setLoading(true);
+        try {
+            const qs = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : "";
+            const [res, subRes] = await Promise.all([
+                apiRequest(`/admin/partners${qs}`),
+                apiRequest("/admin/sub-categories").catch(() => ({ data: [] })),
+            ]);
+            setItems(res.data || []);
+            if (subRes.data?.length) setSubCategories(subRes.data);
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }, [search]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    const openCreate = () => {
+        setEditingId(null);
+        setForm({ ...emptyForm, sub_category_id: subCategories[0]?.id || "" });
+        setShowPopup(true);
+    };
+
+    const openEdit = (row) => {
+        setEditingId(row.id);
+        setForm({
+            sub_category_id: row.sub_category_id || "",
+            name_ar: row.name_ar || "",
+            name_en: row.name_en || "",
+            name_fr: row.name_fr || "",
+            location_ar: row.location_ar || "",
+            location_en: row.location_en || "",
+            accreditation: row.accreditation || "",
+            short_desc_ar: row.short_desc_ar || "",
+            short_desc_en: row.short_desc_en || "",
+            is_featured: Boolean(row.is_featured),
+            is_active: Boolean(row.is_active),
+        });
+        setShowPopup(true);
+    };
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        try {
+            const payload = { ...form, sub_category_id: Number(form.sub_category_id) };
+            if (editingId) {
+                await apiRequest(`/admin/partners/${editingId}`, {
+                    method: "PUT",
+                    body: payload,
+                });
+                toast.success("تم تحديث بيانات الشريك.");
+            } else {
+                await apiRequest("/admin/partners", { method: "POST", body: payload });
+                toast.success("تم إضافة الشريك بنجاح.");
+            }
+            setShowPopup(false);
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleToggle = async (id) => {
+        setBusyId(id);
+        try {
+            await apiRequest(`/admin/partners/${id}/toggle`, { method: "PATCH" });
+            toast.success("تم تحديث الحالة.");
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setBusyId(null);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm("حذف هذا الشريك؟")) return;
+        setBusyId(id);
+        try {
+            await apiRequest(`/admin/partners/${id}`, { method: "DELETE" });
+            toast.success("تم حذف الشريك.");
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setBusyId(null);
+        }
+    };
+
+    const columns = [
+        { name: "م", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "65px" },
+        { name: "اسم الشريك (عربي)", selector: (r) => r.name_ar, wrap: true },
+        { name: "الموقع", selector: (r) => r.location_ar || r.location_en || "—", wrap: true },
+        { name: "الاعتماد", selector: (r) => r.accreditation || "—", wrap: true },
+        {
+            name: "الحالة",
+            cell: (r) => (
+                <span className={`mt-badge ${r.is_active ? "active" : "inactive"}`}>
+                    {r.is_active ? "مفعّل" : "موقوف"}
+                </span>
+            ),
+            width: "100px",
+        },
+        {
+            name: "التحكم",
+            cell: (r) => (
+                <div className="control">
+                    {busyId === r.id ? (
+                        <SmallLoad />
+                    ) : (
+                        <div className="list-more">
+                            <button className="show" onClick={() => handleToggle(r.id)}>
+                                <Power />
+                            </button>
+                            <button className="edit" onClick={() => openEdit(r)}>
+                                <Edit />
+                            </button>
+                            <button className="del" onClick={() => handleDelete(r.id)}>
+                                <Trash />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            ),
+            width: "150px",
+        },
+    ];
+
+    return (
+        <div className="partners-page">
+            <div className="head-page">
+                <h2>الشركاء والمستشفيات ({items.length})</h2>
+                <button onClick={openCreate}>إضافة شريك</button>
+            </div>
+
+            <div className="mt-filters">
+                <input
+                    type="text"
+                    placeholder="بحث باسم المستشفى أو الشريك..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+            </div>
+
+            <div className="table">
+                <DataTable
+                    progressPending={loading}
+                    noDataComponent="لا يوجد شركاء متاحون"
+                    columns={columns}
+                    data={items}
+                    pagination
+                    paginationPerPage={perPage}
+                    customStyles={customStyles}
+                    onChangePage={setPage}
+                />
+            </div>
+
+            {showPopup && (
+                <PopupModel closePopup={setShowPopup}>
+                    <form className="mt-modal-form" onSubmit={handleSave}>
+                        <h2>{editingId ? "تعديل الشريك" : "إضافة شريك جديد"}</h2>
+                        <label>
+                            القسم الفرعي
+                            <select
+                                value={form.sub_category_id}
+                                onChange={(e) =>
+                                    setForm({ ...form, sub_category_id: e.target.value })
+                                }
+                                required
+                            >
+                                <option value="">اختر القسم</option>
+                                {subCategories.map((sc) => (
+                                    <option key={sc.id} value={sc.id}>
+                                        {sc.name_ar}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <div className="grid-2">
+                            <label>
+                                الاسم (عربي)
+                                <input
+                                    value={form.name_ar}
+                                    onChange={(e) => setForm({ ...form, name_ar: e.target.value })}
+                                    required
+                                />
+                            </label>
+                            <label>
+                                الاسم (EN)
+                                <input
+                                    value={form.name_en}
+                                    onChange={(e) => setForm({ ...form, name_en: e.target.value })}
+                                    required
+                                />
+                            </label>
+                            <label>
+                                الاسم (FR)
+                                <input
+                                    value={form.name_fr}
+                                    onChange={(e) => setForm({ ...form, name_fr: e.target.value })}
+                                    required
+                                />
+                            </label>
+                            <label>
+                                الاعتماد (مثل JCI)
+                                <input
+                                    value={form.accreditation}
+                                    onChange={(e) =>
+                                        setForm({ ...form, accreditation: e.target.value })
+                                    }
+                                />
+                            </label>
+                            <label>
+                                الموقع (عربي)
+                                <input
+                                    value={form.location_ar}
+                                    onChange={(e) =>
+                                        setForm({ ...form, location_ar: e.target.value })
+                                    }
+                                />
+                            </label>
+                            <label>
+                                الموقع (EN)
+                                <input
+                                    value={form.location_en}
+                                    onChange={(e) =>
+                                        setForm({ ...form, location_en: e.target.value })
+                                    }
+                                />
+                            </label>
+                        </div>
+                        <label>
+                            نبذة مختصرة (عربي)
+                            <textarea
+                                value={form.short_desc_ar}
+                                onChange={(e) =>
+                                    setForm({ ...form, short_desc_ar: e.target.value })
+                                }
+                            />
+                        </label>
+                        <label className="checkbox-row">
+                            <input
+                                type="checkbox"
+                                checked={form.is_featured}
+                                onChange={(e) =>
+                                    setForm({ ...form, is_featured: e.target.checked })
+                                }
+                            />
+                            شريك مميز
+                        </label>
+                        <button type="submit" disabled={saving}>
+                            {saving ? "جاري الحفظ..." : "حفظ"}
+                        </button>
+                    </form>
+                </PopupModel>
+            )}
+        </div>
+    );
+};
+
+export default Partners;

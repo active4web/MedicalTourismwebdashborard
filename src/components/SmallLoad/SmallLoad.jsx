@@ -1,12 +1,12 @@
 import "./SmallLoad.scss";
-import { VscLoading } from "react-icons/vsc";
+import { Loader2 } from "lucide-react";
 
 const SmallLoad = () => {
     return (
         <div className="loading-btn">
-            <VscLoading />
+            <Loader2 className="spin" />
         </div>
     );
-}
+};
 
 export default SmallLoad;

@@ -1,67 +1,92 @@
 import "./SideBar.scss";
 import { Link, useLocation } from "react-router-dom";
-import { Sidebar, Menu, MenuItem, SubMenu } from 'react-pro-sidebar';
-import { useEffect, useState } from "react";
-import { Briefcase, ChevronDown, Home, Mail, Users } from "lucide-react";
+import { Sidebar, Menu, MenuItem } from "react-pro-sidebar";
+import {
+    Bell,
+    Briefcase,
+    Building2,
+    Home,
+    Mail,
+    Package,
+    ShieldCheck,
+    Users,
+} from "lucide-react";
+import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
 
 const SideBar = () => {
     const location = useLocation();
-    const [openSubMenu, setOpenSubMenu] = useState(null);
+    const user = getAuthUser();
 
-    useEffect(() => {
-        const found = SidebarRow.find(item =>
-            item.sub && item.sub.some(sub => sub.path === location.pathname)
-        );
-        if (found) {
-            setOpenSubMenu(found.id);
-        } else {
-            setOpenSubMenu(null);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [location.pathname]);
-
-    const SidebarRow = [
+    const sidebarRows = [
         {
             id: 1,
             title: "الرئيسية",
-            icon: <Home />,
+            icon: <Home size={18} />,
             path: "/",
-            permission: true,
+            permission: hasPermission(user, "view_overview"),
         },
         {
             id: 2,
-            title: "الخدمات",
-            icon: <Briefcase />,
+            title: "الخدمات الطبية",
+            icon: <Briefcase size={18} />,
             path: "/services",
-            permission: true,
+            permission: hasPermission(user, "manage_services"),
         },
         {
             id: 3,
-            title: "استشارات العملاء",
-            icon: <Users />,
-            path: "/customer-consulting",
-            permission: true,
+            title: "الشركاء والمستشفيات",
+            icon: <Building2 size={18} />,
+            path: "/partners",
+            permission: hasPermission(user, "manage_partners"),
         },
         {
             id: 4,
-            title: "عملاء التواصل",
-            icon: <Mail />,
+            title: "الباقات العلاجية",
+            icon: <Package size={18} />,
+            path: "/packages",
+            permission: hasPermission(user, "manage_packages"),
+        },
+        {
+            id: 5,
+            title: "استشارات العملاء",
+            icon: <Users size={18} />,
+            path: "/customer-consulting",
+            permission: hasPermission(user, "manage_consultations"),
+        },
+        {
+            id: 6,
+            title: "رسائل التواصل",
+            icon: <Mail size={18} />,
             path: "/communication-clients",
-            permission: true,
+            permission: hasPermission(user, "manage_messages"),
+        },
+        {
+            id: 7,
+            title: "الإشعارات والأسئلة",
+            icon: <Bell size={18} />,
+            path: "/notifications-faqs",
+            permission: hasPermission(user, ["manage_notifications", "manage_faqs"]),
+        },
+        {
+            id: 8,
+            title: "المستخدمين والصلاحيات",
+            icon: <ShieldCheck size={18} />,
+            path: "/users-permissions",
+            permission: hasPermission(user, "manage_users"),
         },
     ];
 
     return (
         <div className="side-bar">
             <div className="head">
-                <h2>لوحة التحكم</h2>
+                <h2>سياحة علاجية مصر</h2>
             </div>
 
             <Sidebar className="sidebar-links" width="100%">
-                <Menu accordion>
-                    {SidebarRow.map((ele) =>
-                        ele.permission && (
-                            !ele.sub ? (
+                <Menu>
+                    {sidebarRows.map(
+                        (ele) =>
+                            ele.permission && (
                                 <MenuItem
                                     key={ele.id}
                                     icon={ele.icon}
@@ -71,51 +96,15 @@ const SideBar = () => {
                                             : location.pathname.startsWith(ele.path)
                                     }
                                     component={<Link to={ele.path} />}
-                                    onClick={() => setOpenSubMenu(null)}
                                 >
                                     {ele.title}
                                 </MenuItem>
-                            ) : (
-                                <SubMenu
-                                    key={ele.id}
-                                    label={<span>{ele.title}</span>}
-                                    prefix={<span className="menu-icon">{ele.icon}</span>}
-                                    suffix={<ChevronDown className="submenu-arrow" />}
-                                    open={
-                                        openSubMenu === ele.id ||
-                                        ele.sub.some((item) =>
-                                            location.pathname.startsWith(`${ele.path}/${item.path}`)
-                                        )
-                                    }
-                                    onOpenChange={(isOpen) =>
-                                        setOpenSubMenu(isOpen ? ele.id : null)
-                                    }
-                                >
-                                    {ele.sub.map(
-                                        (el) =>
-                                            el.permission && (
-                                                <MenuItem
-                                                    key={el.id}
-                                                    icon={el.icon}
-                                                    active={location.pathname.includes(`${ele.path}/${el.path}`)}
-                                                    component={<Link to={`${ele.path}/${el.path}`} />}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setOpenSubMenu(ele.id);
-                                                    }}
-                                                >
-                                                    {el.title}
-                                                </MenuItem>
-                                            )
-                                    )}
-                                </SubMenu>
                             )
-                        )
                     )}
                 </Menu>
             </Sidebar>
         </div>
     );
-}
+};
 
 export default SideBar;

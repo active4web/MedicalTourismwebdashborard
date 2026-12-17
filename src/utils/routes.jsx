@@ -6,13 +6,17 @@ import Login from "../pages/Login/Login";
 import ProtectedLogin from "../components/ProtectedLogin/ProtectedLogin";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import Services from "../pages/Services/Services";
+import Partners from "../pages/Partners/Partners";
+import Packages from "../pages/Packages/Packages";
 import CustomerConsulting from "../pages/CustomerConsulting/CustomerConsulting";
 import CommunicationClients from "../pages/CommunicationClients/CommunicationClients";
+import UsersPermissions from "../pages/UsersPermissions/UsersPermissions";
+import NotificationsFaqs from "../pages/NotificationsFaqs/NotificationsFaqs";
 
 const routes = createBrowserRouter([
     {
         path: "/login",
-        element: <Login />
+        element: <Login />,
     },
     {
         path: "/",
@@ -25,41 +29,73 @@ const routes = createBrowserRouter([
             {
                 index: true,
                 element: (
-                    <ProtectedRoute namePerm="active">
+                    <ProtectedRoute namePerm="view_overview">
                         <Home />
                     </ProtectedRoute>
-                )
-            },
-            {
-                path: "*",
-                element: <Page404 />
+                ),
             },
             {
                 path: "/services",
                 element: (
-                    <ProtectedRoute namePerm="active">
+                    <ProtectedRoute namePerm="manage_services">
                         <Services />
                     </ProtectedRoute>
-                )
+                ),
+            },
+            {
+                path: "/partners",
+                element: (
+                    <ProtectedRoute namePerm="manage_partners">
+                        <Partners />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/packages",
+                element: (
+                    <ProtectedRoute namePerm="manage_packages">
+                        <Packages />
+                    </ProtectedRoute>
+                ),
             },
             {
                 path: "/customer-consulting",
                 element: (
-                    <ProtectedRoute namePerm="active">
+                    <ProtectedRoute namePerm="manage_consultations">
                         <CustomerConsulting />
                     </ProtectedRoute>
-                )
+                ),
             },
             {
                 path: "/communication-clients",
                 element: (
-                    <ProtectedRoute namePerm="active">
+                    <ProtectedRoute namePerm="manage_messages">
                         <CommunicationClients />
                     </ProtectedRoute>
-                )
+                ),
             },
-        ]
-    }
-])
+            {
+                path: "/notifications-faqs",
+                element: (
+                    <ProtectedRoute namePerm={["manage_notifications", "manage_faqs"]}>
+                        <NotificationsFaqs />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/users-permissions",
+                element: (
+                    <ProtectedRoute namePerm="manage_users">
+                        <UsersPermissions />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "*",
+                element: <Page404 />,
+            },
+        ],
+    },
+]);
 
 export default routes;
