@@ -119,7 +119,21 @@ const ProviderApprovals = () => {
     };
 
     const columns = [
-        { name: "المؤسسة / مقدم الخدمة", selector: (r) => r.organization_name, minWidth: "170px", wrap: true },
+        {
+            name: "المؤسسة / مقدم الخدمة",
+            minWidth: "185px",
+            wrap: true,
+            cell: (r) => (
+                <div>
+                    <strong>{r.organization_name}</strong>
+                    {r.is_test_account && (
+                        <span style={{ marginRight: 6, padding: "2px 7px", borderRadius: 999, background: "#fef3c7", color: "#92400e", fontSize: 11, fontWeight: 700 }}>
+                            TEST معاينة معزولة
+                        </span>
+                    )}
+                </div>
+            ),
+        },
         { name: "النوع", selector: (r) => r.provider_type?.name_ar || SECTORS[r.sector] || r.sector, minWidth: "130px", wrap: true },
         { name: "الدولة / المدينة", selector: (r) => `${r.country || "—"} / ${r.city || "—"}`, minWidth: "130px" },
         { name: "التخصص", selector: (r) => r.specialty || "—", minWidth: "120px", wrap: true },
