@@ -168,21 +168,21 @@ const UsersPermissions = () => {
     const isAdminRole = ["admin", "manager", "editor", "coordinator"].includes(form.role);
 
     const columns = [
-        { name: "الاسم", selector: (r) => r.name, minWidth: "150px", wrap: true },
+        { name: "الاسم", selector: (r) => r.name, minWidth: "130px", wrap: true },
         {
             name: "البريد الإلكتروني",
             cell: (r) => (
-                <span dir="ltr" style={{ whiteSpace: "nowrap" }}>
+                <span dir="ltr" style={{ whiteSpace: "nowrap", fontSize: "14px" }}>
                     {r.email}
                 </span>
             ),
-            minWidth: "225px",
+            minWidth: "205px",
         },
-        { name: "الدور", selector: (r) => ROLE_LABELS[r.role] || r.role, minWidth: "150px", wrap: true },
+        { name: "الدور", selector: (r) => ROLE_LABELS[r.role] || r.role, minWidth: "135px", wrap: true },
         {
-            name: "عدد الصلاحيات",
+            name: "الصلاحيات",
             selector: (r) => r.effective_permissions?.length || 0,
-            width: "145px",
+            width: "105px",
             center: true,
         },
         {
@@ -192,7 +192,7 @@ const UsersPermissions = () => {
                     {r.is_active ? "نشط" : "معطّل"}
                 </span>
             ),
-            width: "95px",
+            width: "85px",
         },
         {
             name: "التحكم",
@@ -219,7 +219,7 @@ const UsersPermissions = () => {
                     )}
                 </div>
             ),
-            width: "150px",
+            width: "130px",
         },
     ];
 
