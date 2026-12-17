@@ -28,7 +28,7 @@ const Home = () => {
     return (
         <div className="home">
             <div className="head">
-                <img src="/logo.png" alt="سياحة علاجية مصر" />
+                <img src={`${import.meta.env.BASE_URL}logo.png`} alt="سياحة علاجية مصر" />
             </div>
 
             <div className="statistics">

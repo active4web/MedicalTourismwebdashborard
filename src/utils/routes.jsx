@@ -16,6 +16,8 @@ import MedicalCases from "../pages/MedicalCases/MedicalCases";
 import ProviderApprovals from "../pages/ProviderApprovals/ProviderApprovals";
 import PricingRules from "../pages/PricingRules/PricingRules";
 
+const routerBase = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "") || "/";
+
 const routes = createBrowserRouter([
     {
         path: "/login",
@@ -123,6 +125,6 @@ const routes = createBrowserRouter([
             },
         ],
     },
-]);
+], { basename: routerBase });
 
 export default routes;

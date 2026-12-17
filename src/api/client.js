@@ -1,8 +1,11 @@
 import { getUserToken, removeUserToken } from "../utils/CookisAuth";
 
 export const API_BASE_URL = (
-    import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1"
+    import.meta.env.VITE_API_URL || "https://api.madibooking.com/api"
 ).replace(/\/+$/, "");
+
+const APP_BASE_PATH = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+const LOGIN_PATH = `${APP_BASE_PATH}/login`;
 
 export async function apiRequest(path, options = {}) {
     const token = getUserToken();
@@ -29,8 +32,8 @@ export async function apiRequest(path, options = {}) {
 
     if (response.status === 401 && !options.skipAuthRedirect) {
         removeUserToken();
-        if (window.location.pathname !== "/login") {
-            window.location.href = "/login";
+        if (window.location.pathname !== LOGIN_PATH) {
+            window.location.href = LOGIN_PATH;
         }
         throw new Error("انتهت الجلسة، برجاء تسجيل الدخول مجدداً.");
     }
