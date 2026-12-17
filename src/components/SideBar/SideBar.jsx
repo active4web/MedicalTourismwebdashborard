@@ -8,6 +8,7 @@ import {
     Building2,
     Calculator,
     ClipboardList,
+    FileLock2,
     Home,
     Mail,
     Package,
@@ -61,6 +62,13 @@ const SideBar = ({ onNavigate }) => {
             title: "الحالات وعروض الأسعار",
             icon: <ClipboardList size={18} />,
             path: "/medical-cases",
+            permission: hasPermission(user, "manage_consultations"),
+        },
+        {
+            id: 12,
+            title: "سجل تدقيق الملفات",
+            icon: <FileLock2 size={18} />,
+            path: "/audit-logs",
             permission: hasPermission(user, "manage_consultations"),
         },
         {
