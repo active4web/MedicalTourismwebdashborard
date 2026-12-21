@@ -23,6 +23,7 @@ const ROLE_LABELS = {
 
 const PAGE_TITLES = [
     { path: "/", title: "لوحة القيادة والملخص التنفيذي" },
+    { path: "/reports", title: "التقارير التنفيذية وتحليلات الأداء" },
     { path: "/services", title: "إدارة الخدمات الطبية" },
     { path: "/partners", title: "إدارة الشركاء والمستشفيات" },
     { path: "/packages", title: "إدارة الباقات العلاجية" },

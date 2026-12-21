@@ -20,6 +20,7 @@ import FinanceSettlements from "../pages/FinanceSettlements/FinanceSettlements";
 import SupportTickets from "../pages/SupportTickets/SupportTickets";
 import PricingRules from "../pages/PricingRules/PricingRules";
 import AuditLogs from "../pages/AuditLogs/AuditLogs";
+import ExecutiveReports from "../pages/ExecutiveReports/ExecutiveReports";
 
 const routerBase = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "") || "/";
 
@@ -41,6 +42,14 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="view_overview">
                         <Home />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/reports",
+                element: (
+                    <ProtectedRoute namePerm="view_overview">
+                        <ExecutiveReports />
                     </ProtectedRoute>
                 ),
             },

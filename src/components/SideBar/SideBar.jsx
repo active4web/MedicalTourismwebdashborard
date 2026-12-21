@@ -2,6 +2,7 @@ import "./SideBar.scss";
 import { Link, useLocation } from "react-router-dom";
 import {
     BadgeCheck,
+    BarChart3,
     Bell,
     Briefcase,
     Building2,
@@ -34,6 +35,13 @@ const SideBar = ({ onNavigate }) => {
                     title: "الرئيسية",
                     icon: <Home size={18} />,
                     path: "/",
+                    permission: hasPermission(user, "view_overview"),
+                },
+                {
+                    id: 17,
+                    title: "التقارير التنفيذية",
+                    icon: <BarChart3 size={18} />,
+                    path: "/reports",
                     permission: hasPermission(user, "view_overview"),
                 },
             ],

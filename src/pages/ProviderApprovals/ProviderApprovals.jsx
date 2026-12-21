@@ -42,6 +42,12 @@ const ProviderApprovals = () => {
     const [selected, setSelected] = useState(null);
     const [reviewNotes, setReviewNotes] = useState("");
     const [commissionRate, setCommissionRate] = useState("15");
+    const [metricsForm, setMetricsForm] = useState({
+        experience_years: "",
+        successful_procedures_count: "0",
+        recommendation_rate: "",
+        has_international_desk: false,
+    });
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
@@ -78,6 +84,12 @@ const ProviderApprovals = () => {
         setSelected(row);
         setReviewNotes(row.review_notes || "");
         setCommissionRate(String(row.commission_rate ?? 15));
+        setMetricsForm({
+            experience_years: row.experience_years != null ? String(row.experience_years) : "",
+            successful_procedures_count: String(row.successful_procedures_count ?? 0),
+            recommendation_rate: row.recommendation_rate != null ? String(row.recommendation_rate) : "",
+            has_international_desk: Boolean(row.has_international_desk),
+        });
     };
 
     const review = async (id, status, notes = "") => {
@@ -110,6 +122,28 @@ const ProviderApprovals = () => {
                 body: { commission_rate: Number(commissionRate), reason: "تحديث نسبة التعاقد من لوحة الأدمن" },
             });
             toast.success("تم تحديث نسبة العمولة التعاقدية.");
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const saveMetrics = async () => {
+        if (!selected) return;
+        setSaving(true);
+        try {
+            await apiRequest(`/admin/providers/${selected.id}/metrics`, {
+                method: "PATCH",
+                body: {
+                    experience_years: metricsForm.experience_years === "" ? null : Number(metricsForm.experience_years),
+                    successful_procedures_count: Number(metricsForm.successful_procedures_count || 0),
+                    recommendation_rate: metricsForm.recommendation_rate === "" ? null : Number(metricsForm.recommendation_rate),
+                    has_international_desk: Boolean(metricsForm.has_international_desk),
+                },
+            });
+            toast.success("تم تحديث مؤشرات الخبرة والتقييم لمقدم الخدمة.");
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -263,6 +297,57 @@ const ProviderApprovals = () => {
                             </div>
                         )}
                         <p><strong>نبذة:</strong> {selected.about || "—"}</p>
+
+                        {canApprove && (
+                            <div style={{ padding: 12, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 12 }}>
+                                <div style={{ fontWeight: 800, fontSize: 13.5, marginBottom: 8, color: "#0f766e" }}>
+                                    مؤشرات الكفاءة والقسم الدولي
+                                </div>
+                                <div className="grid-2">
+                                    <label>
+                                        سنوات الخبرة
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max="150"
+                                            value={metricsForm.experience_years}
+                                            onChange={(e) => setMetricsForm({ ...metricsForm, experience_years: e.target.value })}
+                                        />
+                                    </label>
+                                    <label>
+                                        عدد العمليات الناجحة
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={metricsForm.successful_procedures_count}
+                                            onChange={(e) => setMetricsForm({ ...metricsForm, successful_procedures_count: e.target.value })}
+                                        />
+                                    </label>
+                                    <label>
+                                        نسبة التوصية (%)
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            min="0"
+                                            max="100"
+                                            value={metricsForm.recommendation_rate}
+                                            onChange={(e) => setMetricsForm({ ...metricsForm, recommendation_rate: e.target.value })}
+                                        />
+                                    </label>
+                                    <label className="checkbox-row" style={{ alignSelf: "end", paddingBottom: 8 }}>
+                                        <input
+                                            type="checkbox"
+                                            checked={metricsForm.has_international_desk}
+                                            onChange={(e) => setMetricsForm({ ...metricsForm, has_international_desk: e.target.checked })}
+                                        />
+                                        يتوفر قسم دولي للمرضى
+                                    </label>
+                                </div>
+                                <button type="button" disabled={saving} onClick={saveMetrics} style={{ marginTop: 10, padding: "8px 14px", borderRadius: 8, border: "none", background: "#0f766e", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+                                    حفظ مؤشرات مقدم الخدمة
+                                </button>
+                            </div>
+                        )}
 
                         {canFinance && (
                             <div style={{ display: "flex", gap: 8, alignItems: "flex-end", marginBottom: 12, padding: 10, background: "#f8fafc", borderRadius: 8 }}>
