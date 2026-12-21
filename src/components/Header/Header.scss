@@ -1,37 +1,102 @@
 .header {
-    min-height: 60px;
-    padding: 8px 16px;
-    border-bottom: 2px solid var(--main_color);
+    min-height: 68px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border_color);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    background: #FFF;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
     flex-shrink: 0;
+    z-index: 40;
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
 
     .menu-toggle {
         display: none;
         align-items: center;
         justify-content: center;
-        width: 38px;
-        height: 38px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        background: #FFF;
-        color: var(--main_color);
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border_color);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text_primary);
         cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.18s ease;
+
+        &:hover {
+            border-color: var(--main_color);
+            color: var(--main_color);
+            background: #f0fdfa;
+        }
+    }
+
+    .page-context {
+        min-width: 0;
+
+        h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text_primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
         flex-shrink: 0;
     }
 
-    h3 {
-        flex: 1;
-        min-width: 0;
+    .user-pill {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-        font-size: 16px;
-        overflow: hidden;
+        gap: 10px;
+        padding: 5px 10px 5px 12px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid var(--border_subtle);
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0b1f3a 0%, #0f766e 100%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            .user-name {
+                font-size: 14px;
+                font-weight: 700;
+                color: var(--text_primary);
+                max-width: 190px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
     }
 
     .header-actions {
@@ -41,15 +106,41 @@
         flex-shrink: 0;
     }
 
-    button.logout {
-        font-size: 14px;
-        padding: 7px 16px;
-        border: none;
-        background-color: var(--main_color);
-        color: #FFF;
-        border-radius: 6px;
+    .header-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 10px;
         cursor: pointer;
         white-space: nowrap;
+        transition: all 0.18s ease;
+
+        &.profile-btn {
+            background: #f8fafc;
+            color: var(--text_primary);
+            border: 1px solid var(--border_color);
+
+            &:hover {
+                border-color: var(--main_color);
+                color: var(--main_color);
+                background: #f0fdfa;
+            }
+        }
+
+        &.logout-btn {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+
+            &:hover {
+                background: #dc2626;
+                color: #fff;
+                border-color: #dc2626;
+            }
+        }
     }
 
     .popup-model {
@@ -61,8 +152,11 @@
                 h2 {
                     text-align: right;
                     font-size: 20px;
-                    color: var(--main_color);
+                    font-weight: 800;
+                    color: var(--text_primary);
                     padding-left: 40px;
+                    padding-bottom: 12px;
+                    border-bottom: 1px solid var(--border_subtle);
                 }
 
                 form {
@@ -71,22 +165,39 @@
                     gap: 12px;
                     margin-top: 16px;
 
+                    label {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 5px;
+                        font-size: 13px;
+                        font-weight: 700;
+                        color: var(--text_secondary);
+                    }
+
                     input {
-                        padding: 9px 12px;
+                        padding: 10px 13px;
                         font-size: 14px;
                         border: 1px solid #cbd5e1;
-                        border-radius: 8px;
+                        border-radius: 9px;
+                        background: #f8fafc;
+
+                        &:focus {
+                            background: #fff;
+                            border-color: var(--main_color);
+                            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+                        }
                     }
 
                     button {
                         font-size: 15px;
-                        padding: 9px 20px;
+                        padding: 10px 20px;
                         border: none;
-                        background-color: var(--main_color);
-                        color: #FFF;
-                        border-radius: 8px;
+                        background: linear-gradient(135deg, var(--main_color) 0%, #0d9488 100%);
+                        color: #fff;
+                        border-radius: 10px;
                         cursor: pointer;
                         font-weight: 700;
+                        margin-top: 6px;
                     }
                 }
             }
@@ -96,19 +207,23 @@
 
 @media (max-width: 992px) {
     .header {
-        padding: 8px 12px;
-        gap: 8px;
+        padding: 10px 14px;
+        gap: 10px;
 
         .menu-toggle {
             display: inline-flex;
         }
 
-        h3 {
-            font-size: 14px;
+        .page-context h1 {
+            font-size: 15.5px;
         }
 
-        button.logout {
-            padding: 6px 10px;
+        .user-pill {
+            display: none;
+        }
+
+        .header-btn {
+            padding: 7px 11px;
             font-size: 13px;
         }
     }

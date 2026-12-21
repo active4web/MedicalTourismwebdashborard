@@ -2,54 +2,108 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100vh;
-    background-color: #f3f3f3bd;
+    min-height: 100vh;
+    padding: 20px;
+    background: radial-gradient(circle at top right, rgba(200, 155, 60, 0.16), transparent 40%),
+        linear-gradient(135deg, #0b1f3a 0%, #0f3a4f 55%, #0f766e 100%);
 
-    .form {
-        width: 450px;
-        height: 350px;
-        border-radius: 15px;
-        background-color: var(--main_color);
-        color: #FFF;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        padding: 25px;
+    .login-card {
+        width: min(440px, 100%);
+        border-radius: 22px;
+        background: #ffffff;
+        color: var(--text_primary);
+        padding: 32px 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.6);
 
-        h2 {
-            margin-bottom: 15px;
-            font-size: 30px;
-        }
+        .login-brand {
+            text-align: center;
+            margin-bottom: 24px;
 
-        p {
-            margin-bottom: 15px;
-            font-size: 22px;
-            font-weight: 500;
+            img {
+                width: 110px;
+                height: auto;
+                margin: 0 auto 12px;
+                display: block;
+            }
+
+            h2 {
+                font-size: 21px;
+                font-weight: 800;
+                color: var(--text_primary);
+                margin-bottom: 6px;
+            }
+
+            p {
+                font-size: 14px;
+                color: var(--text_muted);
+                font-weight: 500;
+            }
         }
 
         form {
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 16px;
             width: 100%;
 
-            input {
-                font-size: 16px;
-                padding: 8px 13px;
-                border: none;
-                background-color: #FFF;
-                border-radius: 10px;
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+
+                span {
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: var(--text_secondary);
+                }
+
+                .input-wrap {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 0 13px;
+                    background: #f8fafc;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 11px;
+                    color: #64748b;
+                    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+                    &:focus-within {
+                        background: #fff;
+                        border-color: var(--main_color);
+                        color: var(--main_color);
+                        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+                    }
+
+                    input {
+                        flex: 1;
+                        border: none;
+                        background: transparent;
+                        padding: 11px 0;
+                        font-size: 14.5px;
+                        color: var(--text_primary);
+                    }
+                }
             }
 
             button {
                 border: none;
                 cursor: pointer;
-                padding: 8px;
-                font-size: 16px;
-                border-radius: 20px;
-                margin-top: 15px;
-                background-color: #FFF;
+                padding: 12px;
+                font-size: 15.5px;
+                font-weight: 800;
+                border-radius: 12px;
+                margin-top: 6px;
+                color: #ffffff;
+                background: linear-gradient(135deg, #0b1f3a 0%, #0f766e 100%);
+                box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+                transition: transform 0.15s ease, box-shadow 0.2s ease;
+
+                &:hover {
+                    transform: translateY(-1px);
+                    box-shadow: 0 12px 24px rgba(15, 118, 110, 0.34);
+                }
             }
         }
     }
