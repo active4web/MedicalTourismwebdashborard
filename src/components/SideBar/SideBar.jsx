@@ -17,6 +17,7 @@ import {
     PackageCheck,
     ShieldCheck,
     Users,
+    Video,
     Wallet,
 } from "lucide-react";
 import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
@@ -96,6 +97,13 @@ const SideBar = ({ onNavigate }) => {
                     title: "الحالات وعروض الأسعار",
                     icon: <ClipboardList size={18} />,
                     path: "/medical-cases",
+                    permission: hasPermission(user, "manage_consultations"),
+                },
+                {
+                    id: 18,
+                    title: "التطبيب عن بُعد والعمليات",
+                    icon: <Video size={18} />,
+                    path: "/operations",
                     permission: hasPermission(user, "manage_consultations"),
                 },
                 {

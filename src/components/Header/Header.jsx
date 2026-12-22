@@ -30,6 +30,7 @@ const PAGE_TITLES = [
     { path: "/pricing-rules", title: "أسعار حاسبة الباقات" },
     { path: "/customer-consulting", title: "استشارات وطلبات العملاء" },
     { path: "/medical-cases", title: "الحالات الطبية وعروض الأسعار" },
+    { path: "/operations", title: "مركز العمليات والتطبيب عن بُعد والطوارئ" },
     { path: "/communication-clients", title: "رسائل التواصل" },
     { path: "/provider-approvals", title: "إدارة واعتماد مقدمي الخدمة" },
     { path: "/provider-types", title: "تصنيفات مقدمي الخدمة" },

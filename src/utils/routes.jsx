@@ -21,6 +21,7 @@ import SupportTickets from "../pages/SupportTickets/SupportTickets";
 import PricingRules from "../pages/PricingRules/PricingRules";
 import AuditLogs from "../pages/AuditLogs/AuditLogs";
 import ExecutiveReports from "../pages/ExecutiveReports/ExecutiveReports";
+import OperationsCenter from "../pages/OperationsCenter/OperationsCenter";
 
 const routerBase = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "") || "/";
 
@@ -90,6 +91,14 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="manage_consultations">
                         <MedicalCases />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/operations",
+                element: (
+                    <ProtectedRoute namePerm="manage_consultations">
+                        <OperationsCenter />
                     </ProtectedRoute>
                 ),
             },
