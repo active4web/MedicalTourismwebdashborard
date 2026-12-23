@@ -20,7 +20,7 @@ const emptyRule = {
     label_en: "",
     label_fr: "",
     unit_price_usd: "",
-    unit_type: "flat",
+    unit_type: "fixed",
     is_active: true,
 };
 
@@ -63,7 +63,7 @@ const PricingRules = () => {
             label_en: row.label_en || "",
             label_fr: row.label_fr || "",
             unit_price_usd: String(row.unit_price_usd ?? ""),
-            unit_type: row.unit_type || "flat",
+            unit_type: row.unit_type || "fixed",
             is_active: Boolean(row.is_active),
         });
         setShowModal(true);
@@ -196,6 +196,7 @@ const PricingRules = () => {
                                 <input
                                     value={form.label_fr}
                                     onChange={(e) => setForm({ ...form, label_fr: e.target.value })}
+                                    required
                                 />
                             </label>
                             <label>
@@ -215,7 +216,7 @@ const PricingRules = () => {
                                     value={form.unit_type}
                                     onChange={(e) => setForm({ ...form, unit_type: e.target.value })}
                                 >
-                                    <option value="flat">مبلغ ثابت (flat)</option>
+                                    <option value="fixed">مبلغ ثابت (fixed)</option>
                                     <option value="per_night">لكل ليلة (per_night)</option>
                                     <option value="per_person">لكل شخص (per_person)</option>
                                 </select>

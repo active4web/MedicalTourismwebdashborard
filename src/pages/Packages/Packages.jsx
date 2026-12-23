@@ -13,11 +13,13 @@ const emptyForm = {
     title_ar: "",
     title_en: "",
     title_fr: "",
-    price_display: "",
     price_amount: "",
     duration_ar: "",
     duration_en: "",
     duration_fr: "",
+    inclusions_ar: "",
+    inclusions_en: "",
+    inclusions_fr: "",
     is_featured: true,
     is_active: true,
 };
@@ -59,15 +61,17 @@ const Packages = () => {
     const openEdit = (row) => {
         setEditingId(row.id);
         setForm({
-            category: row.category || "medical",
+            category: row.category || "checkup",
             title_ar: row.title_ar || "",
             title_en: row.title_en || "",
             title_fr: row.title_fr || "",
-            price_display: row.price_display || "",
-            price_amount: row.price_amount ?? "",
+            price_amount: row.price_amount ?? (row.price_display ? String(row.price_display).replace(/[^0-9.]/g, "") : ""),
             duration_ar: row.duration_ar || "",
             duration_en: row.duration_en || "",
             duration_fr: row.duration_fr || "",
+            inclusions_ar: Array.isArray(row.base_inclusions_ar) ? row.base_inclusions_ar.join("\n") : "",
+            inclusions_en: Array.isArray(row.base_inclusions_en) ? row.base_inclusions_en.join("\n") : "",
+            inclusions_fr: Array.isArray(row.base_inclusions_fr) ? row.base_inclusions_fr.join("\n") : "",
             is_featured: Boolean(row.is_featured),
             is_active: Boolean(row.is_active),
         });
@@ -76,11 +80,33 @@ const Packages = () => {
 
     const handleSave = async (e) => {
         e.preventDefault();
+        const numericPrice = Number(form.price_amount);
+        if (form.price_amount === "" || !Number.isFinite(numericPrice) || numericPrice < 0) {
+            toast.error("يرجى إدخال سعر رقمي صحيح بالدولار (أرقام فقط).");
+            return;
+        }
         setSaving(true);
+        const splitLines = (txt) =>
+            String(txt || "")
+                .split("\n")
+                .map((s) => s.trim())
+                .filter(Boolean);
         try {
             const payload = {
-                ...form,
-                price_amount: form.price_amount === "" ? null : Number(form.price_amount),
+                category: form.category,
+                title_ar: form.title_ar.trim(),
+                title_en: form.title_en.trim(),
+                title_fr: form.title_fr.trim(),
+                price_amount: numericPrice,
+                price_display: `$${numericPrice.toLocaleString()}`,
+                duration_ar: form.duration_ar.trim() || null,
+                duration_en: form.duration_en.trim() || null,
+                duration_fr: form.duration_fr.trim() || null,
+                base_inclusions_ar: splitLines(form.inclusions_ar),
+                base_inclusions_en: splitLines(form.inclusions_en),
+                base_inclusions_fr: splitLines(form.inclusions_fr),
+                is_featured: form.is_featured,
+                is_active: form.is_active,
             };
             if (editingId) {
                 await apiRequest(`/admin/packages/${editingId}`, {
@@ -220,28 +246,20 @@ const Packages = () => {
                                 </select>
                             </label>
                             <label>
-                                السعر الرقمي (USD)
+                                السعر الرقمي (USD) *
                                 <input
                                     type="number"
                                     min="0"
                                     step="1"
+                                    required
+                                    inputMode="numeric"
+                                    placeholder="مثال: 1950"
                                     value={form.price_amount}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
+                                    onChange={(e) =>
                                         setForm({
                                             ...form,
-                                            price_amount: val,
-                                            price_display: val ? `$${Number(val).toLocaleString()}` : form.price_display,
-                                        });
-                                    }}
-                                />
-                            </label>
-                            <label>
-                                نص عرض السعر (مثل $1,950)
-                                <input
-                                    value={form.price_display}
-                                    onChange={(e) =>
-                                        setForm({ ...form, price_display: e.target.value })
+                                            price_amount: e.target.value,
+                                        })
                                     }
                                 />
                             </label>
@@ -297,6 +315,30 @@ const Packages = () => {
                                 />
                             </label>
                         </div>
+                        <label>
+                            المشمولات (عربي — بند في كل سطر)
+                            <textarea
+                                rows={3}
+                                value={form.inclusions_ar}
+                                onChange={(e) => setForm({ ...form, inclusions_ar: e.target.value })}
+                            />
+                        </label>
+                        <label>
+                            المشمولات (EN — one per line)
+                            <textarea
+                                rows={3}
+                                value={form.inclusions_en}
+                                onChange={(e) => setForm({ ...form, inclusions_en: e.target.value })}
+                            />
+                        </label>
+                        <label>
+                            المشمولات (FR — une par ligne)
+                            <textarea
+                                rows={3}
+                                value={form.inclusions_fr}
+                                onChange={(e) => setForm({ ...form, inclusions_fr: e.target.value })}
+                            />
+                        </label>
                         <label className="checkbox-row">
                             <input
                                 type="checkbox"
@@ -306,6 +348,30 @@ const Packages = () => {
                                 }
                             />
                             باقة مميزة في الرئيسية
+                        </label>
+                        <label>
+                            المشمولات (عربي — بند في كل سطر)
+                            <textarea
+                                rows={3}
+                                value={form.inclusions_ar}
+                                onChange={(e) => setForm({ ...form, inclusions_ar: e.target.value })}
+                            />
+                        </label>
+                        <label>
+                            المشمولات (EN — one per line)
+                            <textarea
+                                rows={3}
+                                value={form.inclusions_en}
+                                onChange={(e) => setForm({ ...form, inclusions_en: e.target.value })}
+                            />
+                        </label>
+                        <label>
+                            المشمولات (FR — une par ligne)
+                            <textarea
+                                rows={3}
+                                value={form.inclusions_fr}
+                                onChange={(e) => setForm({ ...form, inclusions_fr: e.target.value })}
+                            />
                         </label>
                         <label className="checkbox-row">
                             <input
