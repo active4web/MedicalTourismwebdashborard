@@ -349,30 +349,6 @@ const Packages = () => {
                             />
                             باقة مميزة في الرئيسية
                         </label>
-                        <label>
-                            المشمولات (عربي — بند في كل سطر)
-                            <textarea
-                                rows={3}
-                                value={form.inclusions_ar}
-                                onChange={(e) => setForm({ ...form, inclusions_ar: e.target.value })}
-                            />
-                        </label>
-                        <label>
-                            المشمولات (EN — one per line)
-                            <textarea
-                                rows={3}
-                                value={form.inclusions_en}
-                                onChange={(e) => setForm({ ...form, inclusions_en: e.target.value })}
-                            />
-                        </label>
-                        <label>
-                            المشمولات (FR — une par ligne)
-                            <textarea
-                                rows={3}
-                                value={form.inclusions_fr}
-                                onChange={(e) => setForm({ ...form, inclusions_fr: e.target.value })}
-                            />
-                        </label>
                         <label className="checkbox-row">
                             <input
                                 type="checkbox"

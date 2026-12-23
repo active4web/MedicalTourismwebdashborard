@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
-import { Trash } from "lucide-react";
+import { Power, Trash } from "lucide-react";
 import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
@@ -39,6 +39,7 @@ const NotificationsFaqs = () => {
         answer_ar: "",
         answer_en: "",
         answer_fr: "",
+        is_active: true,
     });
 
     const loadData = useCallback(async () => {
@@ -100,12 +101,23 @@ const NotificationsFaqs = () => {
                 answer_ar: "",
                 answer_en: "",
                 answer_fr: "",
+                is_active: true,
             });
             loadData();
         } catch (err) {
             toast.error(err.message);
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handleToggleFaq = async (id) => {
+        try {
+            await apiRequest(`/admin/faqs/${id}/toggle`, { method: "PATCH" });
+            toast.success("تم تحديث حالة السؤال.");
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
         }
     };
 
@@ -175,12 +187,31 @@ const NotificationsFaqs = () => {
                             { name: "السؤال (عربي)", selector: (r) => r.question_ar, wrap: true },
                             { name: "التصنيف", selector: (r) => r.category, width: "120px" },
                             {
-                                name: "حذف",
+                                name: "الحالة",
+                                cell: (r) => (
+                                    <span
+                                        className={`mt-badge ${r.is_active ? "active" : "inactive"}`}
+                                    >
+                                        {r.is_active ? "مفعّل" : "موقوف"}
+                                    </span>
+                                ),
+                                width: "100px",
+                            },
+                            {
+                                name: "التحكم",
                                 cell: (r) => (
                                     <div className="control">
                                         <div className="list-more">
                                             <button
+                                                className="show"
+                                                title="تفعيل / إيقاف"
+                                                onClick={() => handleToggleFaq(r.id)}
+                                            >
+                                                <Power />
+                                            </button>
+                                            <button
                                                 className="del"
+                                                title="حذف"
                                                 onClick={() => handleDeleteFaq(r.id)}
                                             >
                                                 <Trash />
@@ -188,7 +219,7 @@ const NotificationsFaqs = () => {
                                         </div>
                                     </div>
                                 ),
-                                width: "80px",
+                                width: "120px",
                             },
                         ]}
                         data={faqs}

@@ -15,9 +15,11 @@ const emptyForm = {
     name_fr: "",
     location_ar: "",
     location_en: "",
+    location_fr: "",
     accreditation: "",
     short_desc_ar: "",
     short_desc_en: "",
+    short_desc_fr: "",
     is_featured: false,
     is_active: true,
 };
@@ -72,9 +74,11 @@ const Partners = () => {
             name_fr: row.name_fr || "",
             location_ar: row.location_ar || "",
             location_en: row.location_en || "",
+            location_fr: row.location_fr || "",
             accreditation: row.accreditation || "",
             short_desc_ar: row.short_desc_ar || "",
             short_desc_en: row.short_desc_en || "",
+            short_desc_fr: row.short_desc_fr || "",
             is_featured: Boolean(row.is_featured),
             is_active: Boolean(row.is_active),
         });
@@ -180,7 +184,10 @@ const Partners = () => {
     return (
         <div className="partners-page">
             <div className="head-page">
-                <h2>الشركاء والمستشفيات ({items.length})</h2>
+                <h2>
+                    الشركاء والمستشفيات ({items.length} —{" "}
+                    {items.filter((i) => i.is_active).length} مفعّل)
+                </h2>
                 <button onClick={openCreate}>إضافة شريك</button>
             </div>
 
