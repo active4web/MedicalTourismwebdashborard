@@ -10,9 +10,13 @@ import SmallLoad from "../../components/SmallLoad/SmallLoad";
 
 const emptyForm = {
     category: "checkup",
+    partner_id: "",
     title_ar: "",
     title_en: "",
     title_fr: "",
+    description_ar: "",
+    description_en: "",
+    description_fr: "",
     price_amount: "",
     duration_ar: "",
     duration_en: "",
@@ -26,6 +30,7 @@ const emptyForm = {
 
 const Packages = () => {
     const [items, setItems] = useState([]);
+    const [partners, setPartners] = useState([]);
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
     const [deleteTargetId, setDeleteTargetId] = useState(null);
@@ -39,8 +44,12 @@ const Packages = () => {
     const loadData = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await apiRequest("/admin/packages");
+            const [res, pRes] = await Promise.all([
+                apiRequest("/admin/packages"),
+                apiRequest("/admin/partners").catch(() => ({ data: [] })),
+            ]);
             setItems(res.data || []);
+            setPartners(pRes.data || []);
         } catch (err) {
             toast.error(err.message);
         } finally {
@@ -62,9 +71,13 @@ const Packages = () => {
         setEditingId(row.id);
         setForm({
             category: row.category || "checkup",
+            partner_id: row.partner_id ? String(row.partner_id) : "",
             title_ar: row.title_ar || "",
             title_en: row.title_en || "",
             title_fr: row.title_fr || "",
+            description_ar: row.description_ar || "",
+            description_en: row.description_en || "",
+            description_fr: row.description_fr || "",
             price_amount: row.price_amount ?? (row.price_display ? String(row.price_display).replace(/[^0-9.]/g, "") : ""),
             duration_ar: row.duration_ar || "",
             duration_en: row.duration_en || "",
@@ -94,9 +107,13 @@ const Packages = () => {
         try {
             const payload = {
                 category: form.category,
+                partner_id: form.partner_id ? Number(form.partner_id) : null,
                 title_ar: form.title_ar.trim(),
                 title_en: form.title_en.trim(),
                 title_fr: form.title_fr.trim(),
+                description_ar: form.description_ar.trim() || null,
+                description_en: form.description_en.trim() || null,
+                description_fr: form.description_fr.trim() || null,
                 price_amount: numericPrice,
                 price_display: `$${numericPrice.toLocaleString()}`,
                 duration_ar: form.duration_ar.trim() || null,
@@ -163,6 +180,7 @@ const Packages = () => {
     const columns = [
         { name: "م", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "65px" },
         { name: "اسم الباقة (عربي)", selector: (r) => r.title_ar, wrap: true },
+        { name: "مقدم الخدمة", selector: (r) => r.partner?.name_ar || "—", wrap: true },
         { name: "التصنيف", selector: (r) => r.category, width: "120px" },
         { name: "السعر", selector: (r) => r.price_display || r.price_amount || "—", width: "120px" },
         { name: "المدة", selector: (r) => r.duration_ar || "—", wrap: true },
@@ -233,16 +251,28 @@ const Packages = () => {
                                         setForm({ ...form, category: e.target.value })
                                     }
                                 >
-                                    <option value="checkup">فحص شامل (checkup)</option>
-                                    <option value="dental">طب الأسنان (dental)</option>
-                                    <option value="eco">استشفاء بيئي (eco)</option>
-                                    <option value="eyes">جراحة العيون (eyes)</option>
+                                    <option value="checkup">فحص شامل واستجمام (checkup)</option>
+                                    <option value="dental">طب وتجميل الأسنان (dental)</option>
+                                    <option value="eco">استشفاء بيئي وسياحي (eco)</option>
+                                    <option value="eyes">جراحة العيون والليزك (eyes)</option>
                                     <option value="ortho">العظام والمفاصل (ortho)</option>
                                     <option value="bariatric">جراحات السمنة (bariatric)</option>
-                                    <option value="medical">علاجي عام (medical)</option>
-                                    <option value="wellness">استشفائي (wellness)</option>
-                                    <option value="cosmetic">تجميلي (cosmetic)</option>
-                                    <option value="custom">مخصص (custom)</option>
+                                </select>
+                            </label>
+                            <label>
+                                مقدم الخدمة / الشريك (اختياري)
+                                <select
+                                    value={form.partner_id}
+                                    onChange={(e) =>
+                                        setForm({ ...form, partner_id: e.target.value })
+                                    }
+                                >
+                                    <option value="">— غير محدد —</option>
+                                    {partners.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name_ar}
+                                        </option>
+                                    ))}
                                 </select>
                             </label>
                             <label>
@@ -315,6 +345,36 @@ const Packages = () => {
                                 />
                             </label>
                         </div>
+                        <label>
+                            وصف الباقة (عربي)
+                            <textarea
+                                rows={2}
+                                value={form.description_ar}
+                                onChange={(e) =>
+                                    setForm({ ...form, description_ar: e.target.value })
+                                }
+                            />
+                        </label>
+                        <label>
+                            وصف الباقة (EN)
+                            <textarea
+                                rows={2}
+                                value={form.description_en}
+                                onChange={(e) =>
+                                    setForm({ ...form, description_en: e.target.value })
+                                }
+                            />
+                        </label>
+                        <label>
+                            وصف الباقة (FR)
+                            <textarea
+                                rows={2}
+                                value={form.description_fr}
+                                onChange={(e) =>
+                                    setForm({ ...form, description_fr: e.target.value })
+                                }
+                            />
+                        </label>
                         <label>
                             المشمولات (عربي — بند في كل سطر)
                             <textarea

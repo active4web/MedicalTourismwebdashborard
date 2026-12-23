@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
-import { Edit } from "lucide-react";
+import { Edit, Trash } from "lucide-react";
 import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const CAT_LABELS = {
     procedure: "إجراء طبي",
@@ -31,6 +32,8 @@ const PricingRules = () => {
     const [editingId, setEditingId] = useState(null);
     const [form, setForm] = useState(emptyRule);
     const [saving, setSaving] = useState(false);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -99,6 +102,23 @@ const PricingRules = () => {
         }
     };
 
+    const confirmDelete = async () => {
+        if (!deleteTargetId) return;
+        setDeleting(true);
+        try {
+            await apiRequest(`/admin/pricing-rules/${deleteTargetId}`, {
+                method: "DELETE",
+            });
+            toast.success("تم حذف بند التسعير بنجاح.");
+            setDeleteTargetId(null);
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     const columns = [
         { name: "الفئة", selector: (r) => CAT_LABELS[r.category] || r.category, width: "130px" },
         { name: "البند (عربي)", selector: (r) => r.label_ar, minWidth: "180px", wrap: true },
@@ -116,17 +136,24 @@ const PricingRules = () => {
             width: "90px",
         },
         {
-            name: "تعديل",
+            name: "التحكم",
             cell: (r) => (
                 <div className="control">
                     <div className="list-more">
-                        <button className="edit" onClick={() => openEdit(r)}>
+                        <button className="edit" title="تعديل" onClick={() => openEdit(r)}>
                             <Edit />
+                        </button>
+                        <button
+                            className="del"
+                            title="حذف"
+                            onClick={() => setDeleteTargetId(r.id)}
+                        >
+                            <Trash />
                         </button>
                     </div>
                 </div>
             ),
-            width: "80px",
+            width: "110px",
         },
     ];
 
@@ -236,6 +263,15 @@ const PricingRules = () => {
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTargetId)}
+                title="تأكيد حذف بند التسعير"
+                message="هل أنت متأكد من حذف بند التسعير هذا نهائياً؟"
+                busy={deleting}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };
