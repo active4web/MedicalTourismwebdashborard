@@ -5,10 +5,11 @@ import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
 
 const emptyForm = {
-    category: "medical",
+    category: "checkup",
     title_ar: "",
     title_en: "",
     title_fr: "",
@@ -16,6 +17,7 @@ const emptyForm = {
     price_amount: "",
     duration_ar: "",
     duration_en: "",
+    duration_fr: "",
     is_featured: true,
     is_active: true,
 };
@@ -24,6 +26,7 @@ const Packages = () => {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
     const [showPopup, setShowPopup] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [form, setForm] = useState(emptyForm);
@@ -64,6 +67,7 @@ const Packages = () => {
             price_amount: row.price_amount ?? "",
             duration_ar: row.duration_ar || "",
             duration_en: row.duration_en || "",
+            duration_fr: row.duration_fr || "",
             is_featured: Boolean(row.is_featured),
             is_active: Boolean(row.is_active),
         });
@@ -110,12 +114,18 @@ const Packages = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm("حذف هذه الباقة؟")) return;
+    const handleDelete = (id) => {
+        setDeleteTargetId(id);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteTargetId) return;
+        const id = deleteTargetId;
         setBusyId(id);
         try {
             await apiRequest(`/admin/packages/${id}`, { method: "DELETE" });
             toast.success("تم حذف الباقة.");
+            setDeleteTargetId(null);
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -197,14 +207,37 @@ const Packages = () => {
                                         setForm({ ...form, category: e.target.value })
                                     }
                                 >
-                                    <option value="medical">علاجي (medical)</option>
+                                    <option value="checkup">فحص شامل (checkup)</option>
+                                    <option value="dental">طب الأسنان (dental)</option>
+                                    <option value="eco">استشفاء بيئي (eco)</option>
+                                    <option value="eyes">جراحة العيون (eyes)</option>
+                                    <option value="ortho">العظام والمفاصل (ortho)</option>
+                                    <option value="bariatric">جراحات السمنة (bariatric)</option>
+                                    <option value="medical">علاجي عام (medical)</option>
                                     <option value="wellness">استشفائي (wellness)</option>
                                     <option value="cosmetic">تجميلي (cosmetic)</option>
                                     <option value="custom">مخصص (custom)</option>
                                 </select>
                             </label>
                             <label>
-                                عرض السعر (مثل $1,950)
+                                السعر الرقمي (USD)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    value={form.price_amount}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setForm({
+                                            ...form,
+                                            price_amount: val,
+                                            price_display: val ? `$${Number(val).toLocaleString()}` : form.price_display,
+                                        });
+                                    }}
+                                />
+                            </label>
+                            <label>
+                                نص عرض السعر (مثل $1,950)
                                 <input
                                     value={form.price_display}
                                     onChange={(e) =>
@@ -245,13 +278,60 @@ const Packages = () => {
                                     }
                                 />
                             </label>
+                            <label>
+                                المدة (EN)
+                                <input
+                                    value={form.duration_en}
+                                    onChange={(e) =>
+                                        setForm({ ...form, duration_en: e.target.value })
+                                    }
+                                />
+                            </label>
+                            <label>
+                                المدة (FR)
+                                <input
+                                    value={form.duration_fr}
+                                    onChange={(e) =>
+                                        setForm({ ...form, duration_fr: e.target.value })
+                                    }
+                                />
+                            </label>
                         </div>
+                        <label className="checkbox-row">
+                            <input
+                                type="checkbox"
+                                checked={form.is_featured}
+                                onChange={(e) =>
+                                    setForm({ ...form, is_featured: e.target.checked })
+                                }
+                            />
+                            باقة مميزة في الرئيسية
+                        </label>
+                        <label className="checkbox-row">
+                            <input
+                                type="checkbox"
+                                checked={form.is_active}
+                                onChange={(e) =>
+                                    setForm({ ...form, is_active: e.target.checked })
+                                }
+                            />
+                            مفعّلة للعرض (أغلقها عند إنشاء باقة TEST)
+                        </label>
                         <button type="submit" disabled={saving}>
                             {saving ? "جاري الحفظ..." : "حفظ"}
                         </button>
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTargetId)}
+                title="تأكيد حذف الباقة"
+                message="هل أنت متأكد من حذف هذه الباقة نهائياً؟"
+                busy={busyId === deleteTargetId}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };

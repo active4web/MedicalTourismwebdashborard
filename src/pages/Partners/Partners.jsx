@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
 
 const emptyForm = {
@@ -27,6 +28,7 @@ const Partners = () => {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
     const [showPopup, setShowPopup] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [form, setForm] = useState(emptyForm);
@@ -116,12 +118,18 @@ const Partners = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm("حذف هذا الشريك؟")) return;
+    const handleDelete = (id) => {
+        setDeleteTargetId(id);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteTargetId) return;
+        const id = deleteTargetId;
         setBusyId(id);
         try {
             await apiRequest(`/admin/partners/${id}`, { method: "DELETE" });
             toast.success("تم حذف الشريك.");
+            setDeleteTargetId(null);
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -271,6 +279,15 @@ const Partners = () => {
                                     }
                                 />
                             </label>
+                            <label>
+                                الموقع (FR)
+                                <input
+                                    value={form.location_fr || ""}
+                                    onChange={(e) =>
+                                        setForm({ ...form, location_fr: e.target.value })
+                                    }
+                                />
+                            </label>
                         </div>
                         <label>
                             نبذة مختصرة (عربي)
@@ -278,6 +295,24 @@ const Partners = () => {
                                 value={form.short_desc_ar}
                                 onChange={(e) =>
                                     setForm({ ...form, short_desc_ar: e.target.value })
+                                }
+                            />
+                        </label>
+                        <label>
+                            نبذة مختصرة (EN)
+                            <textarea
+                                value={form.short_desc_en || ""}
+                                onChange={(e) =>
+                                    setForm({ ...form, short_desc_en: e.target.value })
+                                }
+                            />
+                        </label>
+                        <label>
+                            نبذة مختصرة (FR)
+                            <textarea
+                                value={form.short_desc_fr || ""}
+                                onChange={(e) =>
+                                    setForm({ ...form, short_desc_fr: e.target.value })
                                 }
                             />
                         </label>
@@ -291,12 +326,31 @@ const Partners = () => {
                             />
                             شريك مميز
                         </label>
+                        <label className="checkbox-row">
+                            <input
+                                type="checkbox"
+                                checked={Boolean(form.is_active)}
+                                onChange={(e) =>
+                                    setForm({ ...form, is_active: e.target.checked })
+                                }
+                            />
+                            مفعّل للعرض (أغلقه عند إنشاء شريك TEST)
+                        </label>
                         <button type="submit" disabled={saving}>
                             {saving ? "جاري الحفظ..." : "حفظ"}
                         </button>
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTargetId)}
+                title="تأكيد حذف الشريك"
+                message="هل أنت متأكد من حذف هذا الشريك نهائياً؟"
+                busy={busyId === deleteTargetId}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };

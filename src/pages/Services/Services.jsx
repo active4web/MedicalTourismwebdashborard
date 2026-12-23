@@ -6,6 +6,7 @@ import { Edit, Power, Trash } from "lucide-react";
 import { toast } from "react-toastify";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
 
 const emptyForm = {
@@ -27,6 +28,7 @@ const Services = () => {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
     const [showPopup, setShowPopup] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [form, setForm] = useState(emptyForm);
@@ -122,12 +124,18 @@ const Services = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm("هل أنت متأكد من حذف هذه الخدمة؟")) return;
+    const handleDelete = (id) => {
+        setDeleteTargetId(id);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteTargetId) return;
+        const id = deleteTargetId;
         setBusyId(id);
         try {
             await apiRequest(`/admin/services/${id}`, { method: "DELETE" });
             toast.success("تم حذف الخدمة.");
+            setDeleteTargetId(null);
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -320,6 +328,15 @@ const Services = () => {
                                 }
                             />
                         </label>
+                        <label>
+                            وصف مختصر (فرنسي)
+                            <textarea
+                                value={form.short_desc_fr || ""}
+                                onChange={(e) =>
+                                    setForm({ ...form, short_desc_fr: e.target.value })
+                                }
+                            />
+                        </label>
 
                         <label className="checkbox-row">
                             <input
@@ -348,6 +365,15 @@ const Services = () => {
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTargetId)}
+                title="تأكيد حذف الخدمة"
+                message="هل أنت متأكد من حذف هذه الخدمة نهائياً؟"
+                busy={busyId === deleteTargetId}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };

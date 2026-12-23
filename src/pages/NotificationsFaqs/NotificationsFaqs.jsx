@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
 
 const NotificationsFaqs = () => {
@@ -18,6 +19,7 @@ const NotificationsFaqs = () => {
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [deleteFaqId, setDeleteFaqId] = useState(null);
 
     const [notifForm, setNotifForm] = useState({
         type: "announcement",
@@ -107,11 +109,16 @@ const NotificationsFaqs = () => {
         }
     };
 
-    const handleDeleteFaq = async (id) => {
-        if (!window.confirm("حذف السؤال؟")) return;
+    const handleDeleteFaq = (id) => {
+        setDeleteFaqId(id);
+    };
+
+    const confirmDeleteFaq = async () => {
+        if (!deleteFaqId) return;
         try {
-            await apiRequest(`/admin/faqs/${id}`, { method: "DELETE" });
+            await apiRequest(`/admin/faqs/${deleteFaqId}`, { method: "DELETE" });
             toast.success("تم الحذف.");
+            setDeleteFaqId(null);
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -330,12 +337,30 @@ const NotificationsFaqs = () => {
                                 required
                             />
                         </label>
+                        <label className="checkbox-row">
+                            <input
+                                type="checkbox"
+                                checked={faqForm.is_active !== false}
+                                onChange={(e) =>
+                                    setFaqForm({ ...faqForm, is_active: e.target.checked })
+                                }
+                            />
+                            مفعّل للعرض في الموقع
+                        </label>
                         <button type="submit" disabled={saving}>
                             {saving ? "جاري الحفظ..." : "حفظ"}
                         </button>
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteFaqId)}
+                title="تأكيد حذف السؤال"
+                message="هل أنت متأكد من حذف هذا السؤال الشائع؟"
+                onConfirm={confirmDeleteFaq}
+                onCancel={() => setDeleteFaqId(null)}
+            />
         </div>
     );
 };

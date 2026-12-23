@@ -31,6 +31,25 @@ const Home = () => {
             .finally(() => setLoading(false));
     }, []);
 
+    const STATUS_AR = {
+        pending: "قيد الانتظار",
+        reviewing: "قيد المراجعة",
+        scheduled: "مجدولة",
+        completed: "مكتملة",
+        cancelled: "ملغاة",
+        new: "جديدة",
+        read: "مقروءة",
+        replied: "تم الرد",
+    };
+
+    const TYPE_AR = {
+        consultation: "استشارة طبية",
+        service_inquiry: "استفسار خدمة",
+        package_booking: "حجز باقة",
+        custom_package: "باقة مخصصة",
+        general: "عام",
+    };
+
     const counts = stats?.counts || {};
 
     const kpiCards = [
@@ -38,7 +57,7 @@ const Home = () => {
             key: "services",
             label: "الخدمات الطبية",
             value: counts.services ?? 0,
-            sub: "إجمالي الخدمات النشطة",
+            sub: "إجمالي الخدمات المسجلة",
             icon: <Briefcase size={22} />,
             tone: "teal",
             path: "/services",
@@ -47,7 +66,7 @@ const Home = () => {
             key: "partners",
             label: "الشركاء والمستشفيات",
             value: counts.partners ?? 0,
-            sub: "المراكز والمستشفيات المعتمدة",
+            sub: "المراكز والمستشفيات المسجلة",
             icon: <Building2 size={22} />,
             tone: "sky",
             path: "/partners",
@@ -60,6 +79,15 @@ const Home = () => {
             icon: <Package size={22} />,
             tone: "amber",
             path: "/packages",
+        },
+        {
+            key: "cases",
+            label: "الحالات الطبية",
+            value: counts.medical_cases ?? 0,
+            sub: `${counts.active_cases ?? 0} حالة نشطة`,
+            icon: <ClipboardList size={22} />,
+            tone: "indigo",
+            path: "/medical-cases",
         },
         {
             key: "consultations",
@@ -172,10 +200,10 @@ const Home = () => {
                                 <div className="row-main">
                                     <strong>{c.full_name}</strong>
                                     <div className="row-sub">
-                                        {c.email} • {c.type}
+                                        {c.email} • {TYPE_AR[c.type] || c.type}
                                     </div>
                                 </div>
-                                <span className={`mt-badge ${c.status}`}>{c.status}</span>
+                                <span className={`mt-badge ${c.status}`}>{STATUS_AR[c.status] || c.status}</span>
                             </div>
                         ))
                     )}
@@ -205,7 +233,7 @@ const Home = () => {
                                         {m.subject || m.email}
                                     </div>
                                 </div>
-                                <span className={`mt-badge ${m.status}`}>{m.status}</span>
+                                <span className={`mt-badge ${m.status}`}>{STATUS_AR[m.status] || m.status}</span>
                             </div>
                         ))
                     )}
