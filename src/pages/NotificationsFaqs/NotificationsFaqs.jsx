@@ -7,8 +7,10 @@ import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const NotificationsFaqs = () => {
+    const { lang, t } = useDashboardLang();
     const user = getAuthUser();
     const canNotif = hasPermission(user, "manage_notifications");
     const canFaq = hasPermission(user, "manage_faqs");
@@ -68,7 +70,9 @@ const NotificationsFaqs = () => {
         setSaving(true);
         try {
             await apiRequest("/admin/notifications", { method: "POST", body: notifForm });
-            toast.success("تم إرسال الإشعار بنجاح.");
+            toast.success(
+                t("تم إرسال الإشعار بنجاح.", "Notification sent successfully.", "Notification envoyée avec succès.")
+            );
             setShowModal(false);
             setNotifForm({
                 type: "announcement",
@@ -92,7 +96,9 @@ const NotificationsFaqs = () => {
         setSaving(true);
         try {
             await apiRequest("/admin/faqs", { method: "POST", body: faqForm });
-            toast.success("تم إضافة السؤال الشائع.");
+            toast.success(
+                t("تم إضافة السؤال الشائع.", "FAQ added successfully.", "FAQ ajoutée avec succès.")
+            );
             setShowModal(false);
             setFaqForm({
                 category: "general",
@@ -115,7 +121,9 @@ const NotificationsFaqs = () => {
     const handleToggleFaq = async (id) => {
         try {
             await apiRequest(`/admin/faqs/${id}/toggle`, { method: "PATCH" });
-            toast.success("تم تحديث حالة السؤال.");
+            toast.success(
+                t("تم تحديث حالة السؤال.", "FAQ status updated.", "Statut de la FAQ mis à jour.")
+            );
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -130,7 +138,9 @@ const NotificationsFaqs = () => {
         if (!deleteNotifId) return;
         try {
             await apiRequest(`/admin/notifications/${deleteNotifId}`, { method: "DELETE" });
-            toast.success("تم حذف الإشعار.");
+            toast.success(
+                t("تم حذف الإشعار.", "Notification deleted.", "Notification supprimée.")
+            );
             setDeleteNotifId(null);
             loadData();
         } catch (err) {
@@ -142,7 +152,9 @@ const NotificationsFaqs = () => {
         if (!deleteFaqId) return;
         try {
             await apiRequest(`/admin/faqs/${deleteFaqId}`, { method: "DELETE" });
-            toast.success("تم الحذف.");
+            toast.success(
+                t("تم حذف السؤال الشائع.", "FAQ deleted successfully.", "FAQ supprimée avec succès.")
+            );
             setDeleteFaqId(null);
             loadData();
         } catch (err) {
@@ -150,12 +162,20 @@ const NotificationsFaqs = () => {
         }
     };
 
+    const pickLoc = (row, base) => {
+        if (lang === "en") return row[`${base}_en`] || row[`${base}_ar`] || "—";
+        if (lang === "fr") return row[`${base}_fr`] || row[`${base}_en`] || row[`${base}_ar`] || "—";
+        return row[`${base}_ar`] || row[`${base}_en`] || "—";
+    };
+
     return (
         <div className="notifications-faqs-page">
             <div className="head-page">
-                <h2>الإشعارات والأسئلة الشائعة</h2>
+                <h2>{t("الإشعارات والأسئلة الشائعة", "Notifications & FAQs", "Notifications & FAQ")}</h2>
                 <button onClick={() => setShowModal(true)}>
-                    {tab === "notifications" ? "إرسال إشعار للتطبيق" : "إضافة سؤال شائع"}
+                    {tab === "notifications"
+                        ? t("إرسال إشعار للتطبيق", "Send App Notification", "Envoyer une notification")
+                        : t("إضافة سؤال شائع", "Add FAQ", "Ajouter une FAQ")}
                 </button>
             </div>
 
@@ -165,7 +185,7 @@ const NotificationsFaqs = () => {
                         className={tab === "notifications" ? "active" : ""}
                         onClick={() => setTab("notifications")}
                     >
-                        إشعارات التطبيق ({notifications.length})
+                        {t("إشعارات التطبيق", "App Notifications", "Notifications")} ({notifications.length})
                     </button>
                 )}
                 {canFaq && (
@@ -173,7 +193,7 @@ const NotificationsFaqs = () => {
                         className={tab === "faqs" ? "active" : ""}
                         onClick={() => setTab("faqs")}
                     >
-                        الأسئلة الشائعة ({faqs.length})
+                        {t("الأسئلة الشائعة", "FAQs", "FAQ")} ({faqs.length})
                     </button>
                 )}
             </div>
@@ -182,19 +202,19 @@ const NotificationsFaqs = () => {
                 {tab === "notifications" ? (
                     <DataTable
                         progressPending={loading}
-                        noDataComponent="لا توجد إشعارات"
+                        noDataComponent={t("لا توجد إشعارات", "No notifications found", "Aucune notification")}
                         columns={[
-                            { name: "العنوان (عربي)", selector: (r) => r.title_ar, wrap: true },
-                            { name: "المحتوى", selector: (r) => r.body_ar, wrap: true },
-                            { name: "النوع", selector: (r) => r.type, width: "120px" },
+                            { name: t("العنوان", "Title", "Titre"), selector: (r) => pickLoc(r, "title"), wrap: true },
+                            { name: t("المحتوى", "Message", "Contenu"), selector: (r) => pickLoc(r, "body"), wrap: true },
+                            { name: t("النوع", "Type", "Type"), selector: (r) => r.type, width: "130px" },
                             {
-                                name: "حذف",
+                                name: t("حذف", "Delete", "Supprimer"),
                                 cell: (r) => (
                                     <div className="control">
                                         <div className="list-more">
                                             <button
                                                 className="del"
-                                                title="حذف الإشعار"
+                                                title={t("حذف الإشعار", "Delete Notification", "Supprimer")}
                                                 onClick={() => setDeleteNotifId(r.id)}
                                             >
                                                 <Trash />
@@ -202,7 +222,7 @@ const NotificationsFaqs = () => {
                                         </div>
                                     </div>
                                 ),
-                                width: "80px",
+                                width: "85px",
                             },
                         ]}
                         data={notifications}
@@ -212,36 +232,36 @@ const NotificationsFaqs = () => {
                 ) : (
                     <DataTable
                         progressPending={loading}
-                        noDataComponent="لا توجد أسئلة"
+                        noDataComponent={t("لا توجد أسئلة", "No FAQs found", "Aucune FAQ")}
                         columns={[
-                            { name: "السؤال (عربي)", selector: (r) => r.question_ar, wrap: true },
-                            { name: "التصنيف", selector: (r) => r.category, width: "120px" },
+                            { name: t("السؤال", "Question", "Question"), selector: (r) => pickLoc(r, "question"), wrap: true },
+                            { name: t("التصنيف", "Category", "Catégorie"), selector: (r) => r.category, width: "120px" },
                             {
-                                name: "الحالة",
+                                name: t("الحالة", "Status", "Statut"),
                                 cell: (r) => (
                                     <span
                                         className={`mt-badge ${r.is_active ? "active" : "inactive"}`}
                                     >
-                                        {r.is_active ? "مفعّل" : "موقوف"}
+                                        {r.is_active ? t("مفعّل", "Active", "Actif") : t("موقوف", "Inactive", "Inactif")}
                                     </span>
                                 ),
                                 width: "100px",
                             },
                             {
-                                name: "التحكم",
+                                name: t("التحكم", "Actions", "Actions"),
                                 cell: (r) => (
                                     <div className="control">
                                         <div className="list-more">
                                             <button
                                                 className="show"
-                                                title="تفعيل / إيقاف"
+                                                title={t("تفعيل / إيقاف", "Toggle Active", "Activer / Désactiver")}
                                                 onClick={() => handleToggleFaq(r.id)}
                                             >
                                                 <Power />
                                             </button>
                                             <button
                                                 className="del"
-                                                title="حذف"
+                                                title={t("حذف", "Delete", "Supprimer")}
                                                 onClick={() => handleDeleteFaq(r.id)}
                                             >
                                                 <Trash />
@@ -262,10 +282,10 @@ const NotificationsFaqs = () => {
             {showModal && tab === "notifications" && (
                 <PopupModel closePopup={setShowModal}>
                     <form className="mt-modal-form" onSubmit={handleSaveNotif}>
-                        <h2>إرسال إشعار عام لمستخدمي التطبيق</h2>
+                        <h2>{t("إرسال إشعار عام لمستخدمي التطبيق", "Send Broadcast App Notification", "Envoyer une notification globale")}</h2>
                         <div className="grid-2">
                             <label>
-                                العنوان (عربي)
+                                {t("العنوان (عربي)", "Title (AR)", "Titre (AR)")}
                                 <input
                                     value={notifForm.title_ar}
                                     onChange={(e) =>
@@ -275,7 +295,7 @@ const NotificationsFaqs = () => {
                                 />
                             </label>
                             <label>
-                                العنوان (EN)
+                                {t("العنوان (EN)", "Title (EN)", "Titre (EN)")}
                                 <input
                                     value={notifForm.title_en}
                                     onChange={(e) =>
@@ -285,7 +305,7 @@ const NotificationsFaqs = () => {
                                 />
                             </label>
                             <label>
-                                العنوان (FR)
+                                {t("العنوان (FR)", "Title (FR)", "Titre (FR)")}
                                 <input
                                     value={notifForm.title_fr}
                                     onChange={(e) =>
@@ -296,7 +316,7 @@ const NotificationsFaqs = () => {
                             </label>
                         </div>
                         <label>
-                            نص الإشعار (عربي)
+                            {t("نص الإشعار (عربي)", "Notification Body (AR)", "Contenu (AR)")}
                             <textarea
                                 value={notifForm.body_ar}
                                 onChange={(e) =>
@@ -306,7 +326,7 @@ const NotificationsFaqs = () => {
                             />
                         </label>
                         <label>
-                            نص الإشعار (EN)
+                            {t("نص الإشعار (EN)", "Notification Body (EN)", "Contenu (EN)")}
                             <textarea
                                 value={notifForm.body_en}
                                 onChange={(e) =>
@@ -316,7 +336,7 @@ const NotificationsFaqs = () => {
                             />
                         </label>
                         <label>
-                            نص الإشعار (FR)
+                            {t("نص الإشعار (FR)", "Notification Body (FR)", "Contenu (FR)")}
                             <textarea
                                 value={notifForm.body_fr}
                                 onChange={(e) =>
@@ -326,7 +346,7 @@ const NotificationsFaqs = () => {
                             />
                         </label>
                         <button type="submit" disabled={saving}>
-                            {saving ? "جاري الإرسال..." : "إرسال"}
+                            {saving ? t("جاري الإرسال...", "Sending...", "Envoi...") : t("إرسال", "Send", "Envoyer")}
                         </button>
                     </form>
                 </PopupModel>
@@ -335,10 +355,10 @@ const NotificationsFaqs = () => {
             {showModal && tab === "faqs" && (
                 <PopupModel closePopup={setShowModal}>
                     <form className="mt-modal-form" onSubmit={handleSaveFaq}>
-                        <h2>إضافة سؤال شائع</h2>
+                        <h2>{t("إضافة سؤال شائع", "Add New FAQ", "Ajouter une FAQ")}</h2>
                         <div className="grid-2">
                             <label>
-                                السؤال (عربي)
+                                {t("السؤال (عربي)", "Question (AR)", "Question (AR)")}
                                 <input
                                     value={faqForm.question_ar}
                                     onChange={(e) =>
@@ -348,7 +368,7 @@ const NotificationsFaqs = () => {
                                 />
                             </label>
                             <label>
-                                السؤال (EN)
+                                {t("السؤال (EN)", "Question (EN)", "Question (EN)")}
                                 <input
                                     value={faqForm.question_en}
                                     onChange={(e) =>
@@ -358,7 +378,7 @@ const NotificationsFaqs = () => {
                                 />
                             </label>
                             <label>
-                                السؤال (FR)
+                                {t("السؤال (FR)", "Question (FR)", "Question (FR)")}
                                 <input
                                     value={faqForm.question_fr}
                                     onChange={(e) =>
@@ -369,7 +389,7 @@ const NotificationsFaqs = () => {
                             </label>
                         </div>
                         <label>
-                            الإجابة (عربي)
+                            {t("الإجابة (عربي)", "Answer (AR)", "Réponse (AR)")}
                             <textarea
                                 value={faqForm.answer_ar}
                                 onChange={(e) =>
@@ -379,7 +399,7 @@ const NotificationsFaqs = () => {
                             />
                         </label>
                         <label>
-                            الإجابة (EN)
+                            {t("الإجابة (EN)", "Answer (EN)", "Réponse (EN)")}
                             <textarea
                                 value={faqForm.answer_en}
                                 onChange={(e) =>
@@ -389,7 +409,7 @@ const NotificationsFaqs = () => {
                             />
                         </label>
                         <label>
-                            الإجابة (FR)
+                            {t("الإجابة (FR)", "Answer (FR)", "Réponse (FR)")}
                             <textarea
                                 value={faqForm.answer_fr}
                                 onChange={(e) =>
@@ -406,10 +426,10 @@ const NotificationsFaqs = () => {
                                     setFaqForm({ ...faqForm, is_active: e.target.checked })
                                 }
                             />
-                            مفعّل للعرض في الموقع
+                            {t("مفعّل للعرض في الموقع", "Active on website", "Actif sur le site")}
                         </label>
                         <button type="submit" disabled={saving}>
-                            {saving ? "جاري الحفظ..." : "حفظ"}
+                            {saving ? t("جاري الحفظ...", "Saving...", "Enregistrement...") : t("حفظ", "Save", "Enregistrer")}
                         </button>
                     </form>
                 </PopupModel>
@@ -417,16 +437,24 @@ const NotificationsFaqs = () => {
 
             <ConfirmDialog
                 open={Boolean(deleteFaqId)}
-                title="تأكيد حذف السؤال"
-                message="هل أنت متأكد من حذف هذا السؤال الشائع؟"
+                title={t("تأكيد حذف السؤال", "Confirm Delete FAQ", "Confirmer la suppression")}
+                message={t(
+                    "هل أنت متأكد من حذف هذا السؤال الشائع؟",
+                    "Are you sure you want to delete this FAQ?",
+                    "Voulez-vous vraiment supprimer cette FAQ ?"
+                )}
                 onConfirm={confirmDeleteFaq}
                 onCancel={() => setDeleteFaqId(null)}
             />
 
             <ConfirmDialog
                 open={Boolean(deleteNotifId)}
-                title="تأكيد حذف الإشعار"
-                message="هل أنت متأكد من حذف هذا الإشعار نهائياً؟"
+                title={t("تأكيد حذف الإشعار", "Confirm Delete Notification", "Confirmer la suppression")}
+                message={t(
+                    "هل أنت متأكد من حذف هذا الإشعار نهائياً؟",
+                    "Are you sure you want to permanently delete this notification?",
+                    "Voulez-vous vraiment supprimer définitivement cette notification ?"
+                )}
                 onConfirm={confirmDeleteNotif}
                 onCancel={() => setDeleteNotifId(null)}
             />

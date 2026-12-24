@@ -24,7 +24,7 @@ const emptyForm = {
 };
 
 const Services = () => {
-    const { t } = useDashboardLang();
+    const { lang, t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [subCategories, setSubCategories] = useState([]);
     const [search, setSearch] = useState("");
@@ -99,10 +99,10 @@ const Services = () => {
                     method: "PUT",
                     body: payload,
                 });
-                toast.success("تم تحديث الخدمة بنجاح.");
+                toast.success(t("تم تحديث الخدمة بنجاح.", "Service updated successfully.", "Service mis à jour."));
             } else {
                 await apiRequest("/admin/services", { method: "POST", body: payload });
-                toast.success("تم إضافة الخدمة بنجاح.");
+                toast.success(t("تم إضافة الخدمة بنجاح.", "Service added successfully.", "Service ajouté."));
             }
             setShowPopup(false);
             loadData();
@@ -117,7 +117,7 @@ const Services = () => {
         setBusyId(id);
         try {
             await apiRequest(`/admin/services/${id}/toggle`, { method: "PATCH" });
-            toast.success("تم تحديث حالة الخدمة.");
+            toast.success(t("تم تحديث حالة الخدمة.", "Service status updated.", "Statut du service mis à jour."));
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -136,7 +136,7 @@ const Services = () => {
         setBusyId(id);
         try {
             await apiRequest(`/admin/services/${id}`, { method: "DELETE" });
-            toast.success("تم حذف الخدمة.");
+            toast.success(t("تم حذف الخدمة.", "Service deleted successfully.", "Service supprimé."));
             setDeleteTargetId(null);
             loadData();
         } catch (err) {
@@ -148,36 +148,43 @@ const Services = () => {
 
     const columns = [
         {
-            name: "م",
+            name: "#",
             selector: (_, idx) => (page - 1) * perPage + idx + 1,
             width: "65px",
         },
         {
-            name: "اسم الخدمة (عربي)",
+            name: t("اسم الخدمة (عربي)", "Service Name (AR)", "Nom du service (AR)"),
             selector: (row) => row.title_ar,
             wrap: true,
         },
         {
-            name: "اسم الخدمة (EN)",
+            name: t("اسم الخدمة (EN)", "Service Name (EN)", "Nom du service (EN)"),
             selector: (row) => row.title_en,
             wrap: true,
         },
         {
-            name: "القسم الفرعي",
-            selector: (row) => row.sub_category?.name_ar || "—",
+            name: t("القسم الفرعي", "Sub-Category", "Sous-catégorie"),
+            selector: (row) =>
+                row.sub_category
+                    ? lang === "en"
+                        ? row.sub_category.name_en || row.sub_category.name_ar
+                        : lang === "fr"
+                          ? row.sub_category.name_fr || row.sub_category.name_en || row.sub_category.name_ar
+                          : row.sub_category.name_ar
+                    : "—",
             wrap: true,
         },
         {
-            name: "الحالة",
+            name: t("الحالة", "Status", "Statut"),
             cell: (row) => (
                 <span className={`mt-badge ${row.is_active ? "active" : "inactive"}`}>
-                    {row.is_active ? "مفعّل" : "موقوف"}
+                    {row.is_active ? t("مفعّل", "Active", "Actif") : t("موقوف", "Inactive", "Inactif")}
                 </span>
             ),
             width: "100px",
         },
         {
-            name: "التحكم",
+            name: t("التحكم", "Actions", "Actions"),
             cell: (row) => (
                 <div className="control">
                     {busyId === row.id ? (
@@ -186,21 +193,21 @@ const Services = () => {
                         <div className="list-more">
                             <button
                                 className="show"
-                                title="تبديل الحالة"
+                                title={t("تبديل الحالة", "Toggle Status", "Activer/Désactiver")}
                                 onClick={() => handleToggle(row.id)}
                             >
                                 <Power />
                             </button>
                             <button
                                 className="edit"
-                                title="تعديل"
+                                title={t("تعديل", "Edit", "Modifier")}
                                 onClick={() => openEdit(row)}
                             >
                                 <Edit />
                             </button>
                             <button
                                 className="del"
-                                title="حذف"
+                                title={t("حذف", "Delete", "Supprimer")}
                                 onClick={() => handleDelete(row.id)}
                             >
                                 <Trash />
@@ -232,7 +239,7 @@ const Services = () => {
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد خدمات متاحة حالياً"
+                    noDataComponent={t("لا توجد خدمات متاحة حالياً", "No services available", "Aucun service disponible")}
                     columns={columns}
                     data={items}
                     pagination
@@ -245,7 +252,7 @@ const Services = () => {
             {showPopup && (
                 <PopupModel closePopup={setShowPopup}>
                     <form className="mt-modal-form" onSubmit={handleSave}>
-                        <h2>{editingId ? "تعديل الخدمة" : "إضافة خدمة جديدة"}</h2>
+                        <h2>{editingId ? t("تعديل الخدمة", "Edit Service", "Modifier le service") : t("إضافة خدمة جديدة", "Add New Service", "Ajouter un service")}</h2>
 
                         <label>
                             القسم الفرعي

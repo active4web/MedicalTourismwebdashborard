@@ -6,30 +6,16 @@ import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
 import { apiRequest, downloadProtectedFile } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
-
-const STATUS_OPTIONS = [
-    { value: "", label: "كل الحالات" },
-    { value: "pending", label: "جديد (Pending)" },
-    { value: "reviewing", label: "قيد المراجعة" },
-    { value: "scheduled", label: "تمت الجدولة" },
-    { value: "completed", label: "مكتمل" },
-    { value: "cancelled", label: "ملغي" },
-];
-
-const TYPE_OPTIONS = [
-    { value: "", label: "كل الأنواع" },
-    { value: "consultation", label: "استشارة طبية" },
-    { value: "service_inquiry", label: "طلب خدمة" },
-    { value: "partner_booking", label: "حجز شريك/مستشفى" },
-    { value: "package_booking", label: "حجز باقة" },
-    { value: "custom_package", label: "باقة مخصصة" },
-];
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const CustomerConsulting = () => {
+    const { t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
     const [statusFilter, setStatusFilter] = useState("");
     const [typeFilter, setTypeFilter] = useState("");
     const [search, setSearch] = useState("");
@@ -39,6 +25,27 @@ const CustomerConsulting = () => {
     const [saving, setSaving] = useState(false);
     const [page, setPage] = useState(1);
     const perPage = 10;
+
+    const statusOptions = [
+        { value: "", label: t("كل الحالات", "All Statuses", "Tous les statuts") },
+        { value: "pending", label: t("جديد (Pending)", "Pending", "En attente") },
+        { value: "reviewing", label: t("قيد المراجعة", "Reviewing", "En révision") },
+        { value: "scheduled", label: t("تمت الجدولة", "Scheduled", "Planifié") },
+        { value: "completed", label: t("مكتمل", "Completed", "Terminé") },
+        { value: "cancelled", label: t("ملغي", "Cancelled", "Annulé") },
+    ];
+
+    const typeOptions = [
+        { value: "", label: t("كل الأنواع", "All Types", "Tous les types") },
+        { value: "consultation", label: t("استشارة طبية", "Medical Consultation", "Consultation médicale") },
+        { value: "service_inquiry", label: t("طلب خدمة", "Service Inquiry", "Demande de service") },
+        { value: "partner_booking", label: t("حجز شريك/مستشفى", "Partner / Hospital Booking", "Réservation partenaire") },
+        { value: "package_booking", label: t("حجز باقة", "Package Booking", "Réservation forfait") },
+        { value: "custom_package", label: t("باقة مخصصة", "Custom Package", "Forfait sur mesure") },
+    ];
+
+    const getStatusLabel = (v) => statusOptions.find((o) => o.value === v)?.label || v;
+    const getTypeLabel = (v) => typeOptions.find((o) => o.value === v)?.label || v;
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -75,7 +82,9 @@ const CustomerConsulting = () => {
                 method: "PATCH",
                 body: { status: nextStatus, admin_notes: adminNotes },
             });
-            toast.success("تم تحديث حالة الاستشارة.");
+            toast.success(
+                t("تم تحديث حالة الاستشارة.", "Consultation status updated.", "Statut de la consultation mis à jour.")
+            );
             setSelected(null);
             loadData();
         } catch (err) {
@@ -96,12 +105,16 @@ const CustomerConsulting = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm("هل تريد حذف هذه الاستشارة؟")) return;
+    const confirmDelete = async () => {
+        if (!deleteTargetId) return;
+        const id = deleteTargetId;
         setBusyId(id);
         try {
             await apiRequest(`/admin/consultations/${id}`, { method: "DELETE" });
-            toast.success("تم حذف الاستشارة.");
+            toast.success(
+                t("تم حذف الاستشارة.", "Consultation deleted.", "Consultation supprimée.")
+            );
+            setDeleteTargetId(null);
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -111,37 +124,37 @@ const CustomerConsulting = () => {
     };
 
     const columns = [
-        { name: "م", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "60px" },
-        { name: "اسم العميل", selector: (r) => r.full_name, wrap: true },
-        { name: "الهاتف", selector: (r) => r.phone, wrap: true },
-        { name: "البريد", selector: (r) => r.email, wrap: true },
-        { name: "النوع", selector: (r) => r.type, width: "130px" },
+        { name: "#", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "60px" },
+        { name: t("اسم العميل", "Client Name", "Nom du client"), selector: (r) => r.full_name, wrap: true },
+        { name: t("الهاتف", "Phone", "Téléphone"), selector: (r) => r.phone, wrap: true },
+        { name: t("البريد", "Email", "E-mail"), selector: (r) => r.email, wrap: true },
+        { name: t("النوع", "Type", "Type"), selector: (r) => getTypeLabel(r.type), width: "145px", wrap: true },
         {
-            name: "الحالة",
-            cell: (r) => <span className={`mt-badge ${r.status}`}>{r.status}</span>,
-            width: "110px",
+            name: t("الحالة", "Status", "Statut"),
+            cell: (r) => <span className={`mt-badge ${r.status}`}>{getStatusLabel(r.status)}</span>,
+            width: "120px",
         },
         {
-            name: "التحكم",
+            name: t("التحكم", "Actions", "Actions"),
             cell: (r) => (
                 <div className="control">
                     {busyId === r.id ? (
                         <SmallLoad />
                     ) : (
                         <div className="list-more">
-                            <button className="show" title="التفاصيل" onClick={() => openDetails(r)}>
+                            <button className="show" title={t("التفاصيل", "Details", "Détails")} onClick={() => openDetails(r)}>
                                 <Eye />
                             </button>
                             {r.medical_report_path && (
                                 <button
                                     className="edit"
-                                    title="تحميل التقرير الطبي"
+                                    title={t("تحميل التقرير الطبي", "Download Medical Report", "Télécharger le rapport")}
                                     onClick={() => handleDownloadReport(r)}
                                 >
                                     <Download />
                                 </button>
                             )}
-                            <button className="del" title="حذف" onClick={() => handleDelete(r.id)}>
+                            <button className="del" title={t("حذف", "Delete", "Supprimer")} onClick={() => setDeleteTargetId(r.id)}>
                                 <Trash />
                             </button>
                         </div>
@@ -155,25 +168,25 @@ const CustomerConsulting = () => {
     return (
         <div className="customer-consulting">
             <div className="head-page">
-                <h2>استشارات وطلبات العملاء ({items.length})</h2>
+                <h2>{t("استشارات وطلبات العملاء", "Client Consultations & Requests", "Consultations & Demandes Clients")} ({items.length})</h2>
             </div>
 
             <div className="mt-filters">
                 <input
                     type="text"
-                    placeholder="بحث بالاسم أو الهاتف أو البريد..."
+                    placeholder={t("بحث بالاسم أو الهاتف أو البريد...", "Search by name, phone, or email...", "Rechercher par nom, téléphone ou e-mail...")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                    {STATUS_OPTIONS.map((o) => (
+                    {statusOptions.map((o) => (
                         <option key={o.value} value={o.value}>
                             {o.label}
                         </option>
                     ))}
                 </select>
                 <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                    {TYPE_OPTIONS.map((o) => (
+                    {typeOptions.map((o) => (
                         <option key={o.value} value={o.value}>
                             {o.label}
                         </option>
@@ -184,7 +197,7 @@ const CustomerConsulting = () => {
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد استشارات متاحة حالياً"
+                    noDataComponent={t("لا توجد استشارات متاحة حالياً", "No consultations available", "Aucune consultation disponible")}
                     columns={columns}
                     data={items}
                     pagination
@@ -197,33 +210,33 @@ const CustomerConsulting = () => {
             {selected && (
                 <PopupModel closePopup={() => setSelected(null)}>
                     <form className="mt-modal-form" onSubmit={handleUpdateStatus}>
-                        <h2>تفاصيل الاستشارة #{selected.id}</h2>
+                        <h2>{t("تفاصيل الاستشارة", "Consultation Details", "Détails de la consultation")} #{selected.id}</h2>
                         <p>
-                            <strong>العميل:</strong> {selected.full_name} ({selected.country || "—"})
+                            <strong>{t("العميل:", "Client:", "Client :")}</strong> {selected.full_name} ({selected.country || "—"})
                         </p>
                         <p>
-                            <strong>التواصل:</strong> {selected.phone} — {selected.email}
+                            <strong>{t("التواصل:", "Contact:", "Contact :")}</strong> {selected.phone} — {selected.email}
                         </p>
                         <p>
-                            <strong>المصدر:</strong> {selected.source} | <strong>النوع:</strong>{" "}
-                            {selected.type}
+                            <strong>{t("المصدر:", "Source:", "Source :")}</strong> {selected.source} |{" "}
+                            <strong>{t("النوع:", "Type:", "Type :")}</strong> {getTypeLabel(selected.type)}
                         </p>
                         <p>
-                            <strong>الرسالة:</strong> {selected.message}
+                            <strong>{t("الرسالة:", "Message:", "Message :")}</strong> {selected.message}
                         </p>
                         {selected.details && (
                             <p style={{ fontSize: 12, color: "#475569" }}>
-                                <strong>تفاصيل إضافية:</strong>{" "}
+                                <strong>{t("تفاصيل إضافية:", "Additional Details:", "Détails supplémentaires :")}</strong>{" "}
                                 {JSON.stringify(selected.details)}
                             </p>
                         )}
                         <label>
-                            تحديث الحالة
+                            {t("تحديث الحالة", "Update Status", "Mettre à jour le statut")}
                             <select
                                 value={nextStatus}
                                 onChange={(e) => setNextStatus(e.target.value)}
                             >
-                                {STATUS_OPTIONS.filter((o) => o.value).map((o) => (
+                                {statusOptions.filter((o) => o.value).map((o) => (
                                     <option key={o.value} value={o.value}>
                                         {o.label}
                                     </option>
@@ -231,18 +244,31 @@ const CustomerConsulting = () => {
                             </select>
                         </label>
                         <label>
-                            ملاحظات الفريق الطبي / الإداري
+                            {t("ملاحظات الفريق الطبي / الإداري", "Medical / Admin Notes", "Notes médicales / administratives")}
                             <textarea
                                 value={adminNotes}
                                 onChange={(e) => setAdminNotes(e.target.value)}
                             />
                         </label>
                         <button type="submit" disabled={saving}>
-                            {saving ? "جاري الحفظ..." : "حفظ التحديث"}
+                            {saving ? t("جاري الحفظ...", "Saving...", "Enregistrement...") : t("حفظ التحديث", "Save Update", "Enregistrer")}
                         </button>
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTargetId)}
+                title={t("تأكيد حذف الاستشارة", "Confirm Delete Consultation", "Confirmer la suppression")}
+                message={t(
+                    "هل أنت متأكد من حذف هذه الاستشارة نهائياً؟",
+                    "Are you sure you want to permanently delete this consultation?",
+                    "Voulez-vous vraiment supprimer définitivement cette consultation ?"
+                )}
+                busy={busyId === deleteTargetId}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };

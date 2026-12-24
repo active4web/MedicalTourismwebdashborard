@@ -30,7 +30,7 @@ const emptyForm = {
 };
 
 const Packages = () => {
-    const { t } = useDashboardLang();
+    const { lang, t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [partners, setPartners] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -97,7 +97,13 @@ const Packages = () => {
         e.preventDefault();
         const numericPrice = Number(form.price_amount);
         if (form.price_amount === "" || !Number.isFinite(numericPrice) || numericPrice < 0) {
-            toast.error("يرجى إدخال سعر رقمي صحيح بالدولار (أرقام فقط).");
+            toast.error(
+                t(
+                    "يرجى إدخال سعر رقمي صحيح بالدولار (أرقام فقط).",
+                    "Please enter a valid numeric price in USD.",
+                    "Veuillez saisir un prix numérique valide en USD."
+                )
+            );
             return;
         }
         setSaving(true);
@@ -132,10 +138,10 @@ const Packages = () => {
                     method: "PUT",
                     body: payload,
                 });
-                toast.success("تم تحديث الباقة.");
+                toast.success(t("تم تحديث الباقة.", "Package updated successfully.", "Forfait mis à jour."));
             } else {
                 await apiRequest("/admin/packages", { method: "POST", body: payload });
-                toast.success("تم إضافة الباقة.");
+                toast.success(t("تم إضافة الباقة.", "Package added successfully.", "Forfait ajouté."));
             }
             setShowPopup(false);
             loadData();
@@ -150,7 +156,7 @@ const Packages = () => {
         setBusyId(id);
         try {
             await apiRequest(`/admin/packages/${id}/toggle`, { method: "PATCH" });
-            toast.success("تم تحديث حالة الباقة.");
+            toast.success(t("تم تحديث حالة الباقة.", "Package status updated.", "Statut du forfait mis à jour."));
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -169,7 +175,7 @@ const Packages = () => {
         setBusyId(id);
         try {
             await apiRequest(`/admin/packages/${id}`, { method: "DELETE" });
-            toast.success("تم حذف الباقة.");
+            toast.success(t("تم حذف الباقة.", "Package deleted successfully.", "Forfait supprimé."));
             setDeleteTargetId(null);
             loadData();
         } catch (err) {
@@ -179,37 +185,54 @@ const Packages = () => {
         }
     };
 
+    const pickLoc = (row, base) => {
+        if (lang === "en") return row[`${base}_en`] || row[`${base}_ar`] || "—";
+        if (lang === "fr") return row[`${base}_fr`] || row[`${base}_en`] || row[`${base}_ar`] || "—";
+        return row[`${base}_ar`] || row[`${base}_en`] || "—";
+    };
+
     const columns = [
-        { name: "م", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "65px" },
-        { name: "اسم الباقة (عربي)", selector: (r) => r.title_ar, wrap: true },
-        { name: "مقدم الخدمة", selector: (r) => r.partner?.name_ar || "—", wrap: true },
-        { name: "التصنيف", selector: (r) => r.category, width: "120px" },
-        { name: "السعر", selector: (r) => r.price_display || r.price_amount || "—", width: "120px" },
-        { name: "المدة", selector: (r) => r.duration_ar || "—", wrap: true },
+        { name: "#", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "65px" },
+        { name: t("اسم الباقة", "Package Name", "Nom du forfait"), selector: (r) => pickLoc(r, "title"), wrap: true },
         {
-            name: "الحالة",
+            name: t("مقدم الخدمة", "Provider", "Prestataire"),
+            selector: (r) =>
+                r.partner
+                    ? lang === "en"
+                        ? r.partner.name_en || r.partner.name_ar
+                        : lang === "fr"
+                          ? r.partner.name_fr || r.partner.name_en || r.partner.name_ar
+                          : r.partner.name_ar
+                    : t("غير محدد", "Unassigned", "Non assigné"),
+            wrap: true,
+        },
+        { name: t("التصنيف", "Category", "Catégorie"), selector: (r) => r.category, width: "120px" },
+        { name: t("السعر", "Price", "Prix"), selector: (r) => r.price_display || r.price_amount || "—", width: "120px" },
+        { name: t("المدة", "Duration", "Durée"), selector: (r) => pickLoc(r, "duration"), wrap: true },
+        {
+            name: t("الحالة", "Status", "Statut"),
             cell: (r) => (
                 <span className={`mt-badge ${r.is_active ? "active" : "inactive"}`}>
-                    {r.is_active ? "مفعّلة" : "موقوفة"}
+                    {r.is_active ? t("مفعّلة", "Active", "Actif") : t("موقوفة", "Inactive", "Inactif")}
                 </span>
             ),
             width: "100px",
         },
         {
-            name: "التحكم",
+            name: t("التحكم", "Actions", "Actions"),
             cell: (r) => (
                 <div className="control">
                     {busyId === r.id ? (
                         <SmallLoad />
                     ) : (
                         <div className="list-more">
-                            <button className="show" onClick={() => handleToggle(r.id)}>
+                            <button className="show" title={t("تفعيل/إيقاف", "Toggle Status", "Activer/Désactiver")} onClick={() => handleToggle(r.id)}>
                                 <Power />
                             </button>
-                            <button className="edit" onClick={() => openEdit(r)}>
+                            <button className="edit" title={t("تعديل", "Edit", "Modifier")} onClick={() => openEdit(r)}>
                                 <Edit />
                             </button>
-                            <button className="del" onClick={() => handleDelete(r.id)}>
+                            <button className="del" title={t("حذف", "Delete", "Supprimer")} onClick={() => handleDelete(r.id)}>
                                 <Trash />
                             </button>
                         </div>
@@ -230,7 +253,7 @@ const Packages = () => {
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد باقات حالياً"
+                    noDataComponent={t("لا توجد باقات حالياً", "No packages available", "Aucun forfait disponible")}
                     columns={columns}
                     data={items}
                     pagination
@@ -243,7 +266,7 @@ const Packages = () => {
             {showPopup && (
                 <PopupModel closePopup={setShowPopup}>
                     <form className="mt-modal-form" onSubmit={handleSave}>
-                        <h2>{editingId ? "تعديل الباقة" : "إضافة باقة جديدة"}</h2>
+                        <h2>{editingId ? t("تعديل الباقة", "Edit Package", "Modifier le forfait") : t("إضافة باقة جديدة", "Add New Package", "Ajouter un forfait")}</h2>
                         <div className="grid-2">
                             <label>
                                 التصنيف

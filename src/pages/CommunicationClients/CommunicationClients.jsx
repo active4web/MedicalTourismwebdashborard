@@ -6,12 +6,16 @@ import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const CommunicationClients = () => {
+    const { t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
+    const [deleteTargetId, setDeleteTargetId] = useState(null);
     const [statusFilter, setStatusFilter] = useState("");
     const [search, setSearch] = useState("");
     const [selected, setSelected] = useState(null);
@@ -20,6 +24,16 @@ const CommunicationClients = () => {
     const [saving, setSaving] = useState(false);
     const [page, setPage] = useState(1);
     const perPage = 10;
+
+    const getStatusLabel = (status) => {
+        const map = {
+            new: t("جديدة", "New", "Nouveau"),
+            read: t("مقروءة", "Read", "Lu"),
+            replied: t("تم الرد", "Replied", "Répondu"),
+            archived: t("مؤرشفة", "Archived", "Archivé"),
+        };
+        return map[status] || status;
+    };
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -56,7 +70,9 @@ const CommunicationClients = () => {
                 method: "PATCH",
                 body: { status: nextStatus, admin_notes: adminNotes },
             });
-            toast.success("تم تحديث حالة الرسالة.");
+            toast.success(
+                t("تم تحديث حالة الرسالة.", "Message status updated.", "Statut du message mis à jour.")
+            );
             setSelected(null);
             loadData();
         } catch (err) {
@@ -66,12 +82,16 @@ const CommunicationClients = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm("حذف رسالة التواصل؟")) return;
+    const confirmDelete = async () => {
+        if (!deleteTargetId) return;
+        const id = deleteTargetId;
         setBusyId(id);
         try {
             await apiRequest(`/admin/messages/${id}`, { method: "DELETE" });
-            toast.success("تم حذف الرسالة.");
+            toast.success(
+                t("تم حذف الرسالة.", "Message deleted.", "Message supprimé.")
+            );
+            setDeleteTargetId(null);
             loadData();
         } catch (err) {
             toast.error(err.message);
@@ -81,28 +101,28 @@ const CommunicationClients = () => {
     };
 
     const columns = [
-        { name: "م", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "60px" },
-        { name: "اسم العميل", selector: (r) => r.full_name, wrap: true },
-        { name: "رقم الهاتف", selector: (r) => r.phone || "—", wrap: true },
-        { name: "البريد الإلكتروني", selector: (r) => r.email, wrap: true },
-        { name: "الموضوع", selector: (r) => r.subject || "—", wrap: true },
+        { name: "#", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "60px" },
+        { name: t("اسم العميل", "Client Name", "Nom du client"), selector: (r) => r.full_name, wrap: true },
+        { name: t("رقم الهاتف", "Phone", "Téléphone"), selector: (r) => r.phone || "—", wrap: true },
+        { name: t("البريد الإلكتروني", "Email", "E-mail"), selector: (r) => r.email, wrap: true },
+        { name: t("الموضوع", "Subject", "Objet"), selector: (r) => r.subject || "—", wrap: true },
         {
-            name: "الحالة",
-            cell: (r) => <span className={`mt-badge ${r.status}`}>{r.status}</span>,
-            width: "100px",
+            name: t("الحالة", "Status", "Statut"),
+            cell: (r) => <span className={`mt-badge ${r.status}`}>{getStatusLabel(r.status)}</span>,
+            width: "110px",
         },
         {
-            name: "التحكم",
+            name: t("التحكم", "Actions", "Actions"),
             cell: (r) => (
                 <div className="control">
                     {busyId === r.id ? (
                         <SmallLoad />
                     ) : (
                         <div className="list-more">
-                            <button className="show" onClick={() => openDetails(r)}>
+                            <button className="show" title={t("عرض التفاصيل", "View Details", "Voir détails")} onClick={() => openDetails(r)}>
                                 <Eye />
                             </button>
-                            <button className="del" onClick={() => handleDelete(r.id)}>
+                            <button className="del" title={t("حذف", "Delete", "Supprimer")} onClick={() => setDeleteTargetId(r.id)}>
                                 <Trash />
                             </button>
                         </div>
@@ -116,29 +136,29 @@ const CommunicationClients = () => {
     return (
         <div className="communication-clients">
             <div className="head-page">
-                <h2>رسائل التواصل ({items.length})</h2>
+                <h2>{t("رسائل التواصل", "Contact Messages", "Messages de Contact")} ({items.length})</h2>
             </div>
 
             <div className="mt-filters">
                 <input
                     type="text"
-                    placeholder="بحث بالاسم أو البريد أو الموضوع..."
+                    placeholder={t("بحث بالاسم أو البريد أو الموضوع...", "Search by name, email, or subject...", "Rechercher par nom, e-mail ou objet...")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                    <option value="">كل الحالات</option>
-                    <option value="new">جديدة (new)</option>
-                    <option value="read">مقروءة (read)</option>
-                    <option value="replied">تم الرد (replied)</option>
-                    <option value="archived">مؤرشفة (archived)</option>
+                    <option value="">{t("كل الحالات", "All Statuses", "Tous les statuts")}</option>
+                    <option value="new">{t("جديدة (new)", "New", "Nouveau")}</option>
+                    <option value="read">{t("مقروءة (read)", "Read", "Lu")}</option>
+                    <option value="replied">{t("تم الرد (replied)", "Replied", "Répondu")}</option>
+                    <option value="archived">{t("مؤرشفة (archived)", "Archived", "Archivé")}</option>
                 </select>
             </div>
 
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد رسائل متاحة حالياً"
+                    noDataComponent={t("لا توجد رسائل متاحة حالياً", "No messages available", "Aucun message disponible")}
                     columns={columns}
                     data={items}
                     pagination
@@ -151,42 +171,55 @@ const CommunicationClients = () => {
             {selected && (
                 <PopupModel closePopup={() => setSelected(null)}>
                     <form className="mt-modal-form" onSubmit={handleUpdate}>
-                        <h2>رسالة من {selected.full_name}</h2>
+                        <h2>{t("رسالة من", "Message from", "Message de")} {selected.full_name}</h2>
                         <p>
-                            <strong>البريد:</strong> {selected.email} | <strong>الهاتف:</strong>{" "}
-                            {selected.phone || "—"}
+                            <strong>{t("البريد:", "Email:", "E-mail :")}</strong> {selected.email} |{" "}
+                            <strong>{t("الهاتف:", "Phone:", "Téléphone :")}</strong> {selected.phone || "—"}
                         </p>
                         <p>
-                            <strong>الموضوع:</strong> {selected.subject || "—"}
+                            <strong>{t("الموضوع:", "Subject:", "Objet :")}</strong> {selected.subject || "—"}
                         </p>
                         <p>
-                            <strong>الرسالة:</strong> {selected.message}
+                            <strong>{t("الرسالة:", "Message:", "Message :")}</strong> {selected.message}
                         </p>
                         <label>
-                            الحالة
+                            {t("الحالة", "Status", "Statut")}
                             <select
                                 value={nextStatus}
                                 onChange={(e) => setNextStatus(e.target.value)}
                             >
-                                <option value="new">جديدة</option>
-                                <option value="read">مقروءة</option>
-                                <option value="replied">تم الرد</option>
-                                <option value="archived">مؤرشفة</option>
+                                <option value="new">{t("جديدة", "New", "Nouveau")}</option>
+                                <option value="read">{t("مقروءة", "Read", "Lu")}</option>
+                                <option value="replied">{t("تم الرد", "Replied", "Répondu")}</option>
+                                <option value="archived">{t("مؤرشفة", "Archived", "Archivé")}</option>
                             </select>
                         </label>
                         <label>
-                            ملاحظات الإدارة
+                            {t("ملاحظات الإدارة", "Admin Notes", "Notes administratives")}
                             <textarea
                                 value={adminNotes}
                                 onChange={(e) => setAdminNotes(e.target.value)}
                             />
                         </label>
                         <button type="submit" disabled={saving}>
-                            {saving ? "جاري الحفظ..." : "حفظ"}
+                            {saving ? t("جاري الحفظ...", "Saving...", "Enregistrement...") : t("حفظ", "Save", "Enregistrer")}
                         </button>
                     </form>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={Boolean(deleteTargetId)}
+                title={t("تأكيد حذف الرسالة", "Confirm Delete Message", "Confirmer la suppression")}
+                message={t(
+                    "هل أنت متأكد من حذف رسالة التواصل هذه نهائياً؟",
+                    "Are you sure you want to permanently delete this contact message?",
+                    "Voulez-vous vraiment supprimer définitivement ce message ?"
+                )}
+                busy={busyId === deleteTargetId}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTargetId(null)}
+            />
         </div>
     );
 };
