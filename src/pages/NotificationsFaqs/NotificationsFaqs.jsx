@@ -20,6 +20,7 @@ const NotificationsFaqs = () => {
     const [showModal, setShowModal] = useState(false);
     const [saving, setSaving] = useState(false);
     const [deleteFaqId, setDeleteFaqId] = useState(null);
+    const [deleteNotifId, setDeleteNotifId] = useState(null);
 
     const [notifForm, setNotifForm] = useState({
         type: "announcement",
@@ -125,6 +126,18 @@ const NotificationsFaqs = () => {
         setDeleteFaqId(id);
     };
 
+    const confirmDeleteNotif = async () => {
+        if (!deleteNotifId) return;
+        try {
+            await apiRequest(`/admin/notifications/${deleteNotifId}`, { method: "DELETE" });
+            toast.success("تم حذف الإشعار.");
+            setDeleteNotifId(null);
+            loadData();
+        } catch (err) {
+            toast.error(err.message);
+        }
+    };
+
     const confirmDeleteFaq = async () => {
         if (!deleteFaqId) return;
         try {
@@ -174,6 +187,23 @@ const NotificationsFaqs = () => {
                             { name: "العنوان (عربي)", selector: (r) => r.title_ar, wrap: true },
                             { name: "المحتوى", selector: (r) => r.body_ar, wrap: true },
                             { name: "النوع", selector: (r) => r.type, width: "120px" },
+                            {
+                                name: "حذف",
+                                cell: (r) => (
+                                    <div className="control">
+                                        <div className="list-more">
+                                            <button
+                                                className="del"
+                                                title="حذف الإشعار"
+                                                onClick={() => setDeleteNotifId(r.id)}
+                                            >
+                                                <Trash />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ),
+                                width: "80px",
+                            },
                         ]}
                         data={notifications}
                         pagination
@@ -391,6 +421,14 @@ const NotificationsFaqs = () => {
                 message="هل أنت متأكد من حذف هذا السؤال الشائع؟"
                 onConfirm={confirmDeleteFaq}
                 onCancel={() => setDeleteFaqId(null)}
+            />
+
+            <ConfirmDialog
+                open={Boolean(deleteNotifId)}
+                title="تأكيد حذف الإشعار"
+                message="هل أنت متأكد من حذف هذا الإشعار نهائياً؟"
+                onConfirm={confirmDeleteNotif}
+                onCancel={() => setDeleteNotifId(null)}
             />
         </div>
     );

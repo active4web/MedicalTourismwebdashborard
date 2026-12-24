@@ -75,7 +75,14 @@ const UsersPermissions = () => {
         try {
             const res = await apiRequest("/admin/users");
             setItems(res.data?.items || []);
-            setPermGroups(res.data?.permission_groups || { admin: [], providers: [], finance: [], content: [] });
+            const hiddenPerms = new Set(["manage_categories", "manage_testimonials", "manage_sliders", "manage_settings"]);
+            const rawGroups = res.data?.permission_groups || { admin: [], providers: [], finance: [], content: [] };
+            setPermGroups({
+                admin: (rawGroups.admin || []).filter((p) => !hiddenPerms.has(p)),
+                providers: (rawGroups.providers || []).filter((p) => !hiddenPerms.has(p)),
+                finance: (rawGroups.finance || []).filter((p) => !hiddenPerms.has(p)),
+                content: (rawGroups.content || []).filter((p) => !hiddenPerms.has(p)),
+            });
             setRoleDefaults(res.data?.role_defaults || {});
         } catch (err) {
             toast.error(err.message);
