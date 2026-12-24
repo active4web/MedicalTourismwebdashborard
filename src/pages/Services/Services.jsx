@@ -8,6 +8,7 @@ import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const emptyForm = {
     sub_category_id: "",
@@ -23,6 +24,7 @@ const emptyForm = {
 };
 
 const Services = () => {
+    const { t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [subCategories, setSubCategories] = useState([]);
     const [search, setSearch] = useState("");
@@ -214,14 +216,14 @@ const Services = () => {
     return (
         <div className="services">
             <div className="head-page">
-                <h2>الخدمات الطبية ({items.length})</h2>
-                <button onClick={openCreate}>إضافة خدمة</button>
+                <h2>{t("الخدمات الطبية", "Medical Services", "Services Médicaux")} ({items.length})</h2>
+                <button onClick={openCreate}>{t("إضافة خدمة", "Add Service", "Ajouter un service")}</button>
             </div>
 
             <div className="mt-filters">
                 <input
                     type="text"
-                    placeholder="بحث باسم الخدمة..."
+                    placeholder={t("بحث باسم الخدمة...", "Search service name...", "Rechercher un service...")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />

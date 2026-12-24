@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
 const CAT_LABELS = {
@@ -26,6 +27,7 @@ const emptyRule = {
 };
 
 const PricingRules = () => {
+    const { t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -160,8 +162,8 @@ const PricingRules = () => {
     return (
         <div className="pricing-rules-page">
             <div className="head-page">
-                <h2>أسعار حاسبة الباقة المخصصة ({items.length})</h2>
-                <button onClick={openCreate}>إضافة بند تسعير</button>
+                <h2>{t("أسعار حاسبة الباقة المخصصة", "Custom Package Calculator Pricing", "Tarifs du Calculateur")} ({items.length})</h2>
+                <button onClick={openCreate}>{t("إضافة بند تسعير", "Add Pricing Rule", "Ajouter un tarif")}</button>
             </div>
 
             <div className="table">

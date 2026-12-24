@@ -7,6 +7,7 @@ import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const emptyForm = {
     category: "checkup",
@@ -29,6 +30,7 @@ const emptyForm = {
 };
 
 const Packages = () => {
+    const { t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [partners, setPartners] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -221,8 +223,8 @@ const Packages = () => {
     return (
         <div className="packages-page">
             <div className="head-page">
-                <h2>الباقات العلاجية ({items.length})</h2>
-                <button onClick={openCreate}>إضافة باقة</button>
+                <h2>{t("الباقات العلاجية", "Treatment Packages", "Forfaits Médicaux")} ({items.length})</h2>
+                <button onClick={openCreate}>{t("إضافة باقة", "Add Package", "Ajouter un forfait")}</button>
             </div>
 
             <div className="table">
