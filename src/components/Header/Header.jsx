@@ -1,7 +1,7 @@
 import "./Header.scss";
 import PopupModel from "../PopupModel/PopupModel";
-import { useState } from "react";
-import { LogOut, Menu, User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Globe, LogOut, Menu, User } from "lucide-react";
 import { toast } from "react-toastify";
 import {
     getAuthUser,
@@ -38,23 +38,37 @@ const PAGE_TITLES = [
     { path: "/finance", title: "المحاسبة والعمولات والتسويات" },
     { path: "/support-tickets", title: "تذاكر الدعم الفني والمالي" },
     { path: "/notifications-faqs", title: "الإشعارات والأسئلة الشائعة" },
-    { path: "/users-permissions", title: "المستخدمين والصلاحيات" },
-    { path: "/audit-logs", title: "سجل التدقيق الشامل" },
+    { path: "/users-permissions", title: "المستخدمين والصلاحيات", title_en: "Users & Permissions", title_fr: "Utilisateurs & Permissions" },
+    { path: "/audit-logs", title: "سجل التدقيق الشامل", title_en: "System Audit Logs", title_fr: "Journal d'audit" },
+    { path: "/settings", title: "إعدادات المنصة والتواصل", title_en: "Platform Settings", title_fr: "Paramètres de la plateforme" },
 ];
+
+const DASH_LANG_KEY = "mt_dashboard_lang";
 
 const Header = ({ onToggleSidebar }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const [profile, setProfile] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [uiLang, setUiLang] = useState(() => localStorage.getItem(DASH_LANG_KEY) || "ar");
     const user = getAuthUser();
 
+    useEffect(() => {
+        document.documentElement.lang = uiLang;
+        document.documentElement.dir = uiLang === "ar" ? "rtl" : "ltr";
+        localStorage.setItem(DASH_LANG_KEY, uiLang);
+    }, [uiLang]);
+
+    const matchedPage = PAGE_TITLES.find((item) =>
+        item.path === "/"
+            ? location.pathname === "/"
+            : location.pathname.startsWith(item.path)
+    );
     const currentPageTitle =
-        PAGE_TITLES.find((item) =>
-            item.path === "/"
-                ? location.pathname === "/"
-                : location.pathname.startsWith(item.path)
-        )?.title || "لوحة التحكم";
+        (uiLang === "en" && matchedPage?.title_en) ||
+        (uiLang === "fr" && matchedPage?.title_fr) ||
+        matchedPage?.title ||
+        (uiLang === "en" ? "Admin Dashboard" : uiLang === "fr" ? "Tableau de bord" : "لوحة التحكم");
 
     const userInitial = (user?.name || "A").trim().charAt(0).toUpperCase();
 
@@ -139,6 +153,40 @@ const Header = ({ onToggleSidebar }) => {
                 </div>
 
                 <div className="header-actions">
+                    <label
+                        aria-label="Dashboard Language"
+                        style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                            background: "#f1f5f9",
+                            border: "1px solid #cbd5e1",
+                            borderRadius: 9,
+                            padding: "4px 8px",
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            color: "#0b1f3a",
+                        }}
+                    >
+                        <Globe size={14} />
+                        <select
+                            value={uiLang}
+                            onChange={(e) => setUiLang(e.target.value)}
+                            style={{
+                                border: "none",
+                                background: "transparent",
+                                fontWeight: 700,
+                                fontSize: 12.5,
+                                color: "#0b1f3a",
+                                cursor: "pointer",
+                                outline: "none",
+                            }}
+                        >
+                            <option value="ar">AR</option>
+                            <option value="en">EN</option>
+                            <option value="fr">FR</option>
+                        </select>
+                    </label>
                     <button
                         type="button"
                         className="header-btn profile-btn"
@@ -154,7 +202,7 @@ const Header = ({ onToggleSidebar }) => {
                         }}
                     >
                         <User size={16} />
-                        <span>الحساب</span>
+                        <span>{uiLang === "en" ? "Account" : uiLang === "fr" ? "Compte" : "الحساب"}</span>
                     </button>
                     <button
                         type="button"
@@ -162,7 +210,7 @@ const Header = ({ onToggleSidebar }) => {
                         onClick={handleLogout}
                     >
                         <LogOut size={16} />
-                        <span>خروج</span>
+                        <span>{uiLang === "en" ? "Logout" : uiLang === "fr" ? "Déconnexion" : "خروج"}</span>
                     </button>
                 </div>
             </div>

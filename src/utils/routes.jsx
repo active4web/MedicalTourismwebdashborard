@@ -22,6 +22,7 @@ import PricingRules from "../pages/PricingRules/PricingRules";
 import AuditLogs from "../pages/AuditLogs/AuditLogs";
 import ExecutiveReports from "../pages/ExecutiveReports/ExecutiveReports";
 import OperationsCenter from "../pages/OperationsCenter/OperationsCenter";
+import Settings from "../pages/Settings/Settings";
 
 const routerBase = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "") || "/";
 
@@ -179,6 +180,14 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="manage_users">
                         <UsersPermissions />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/settings",
+                element: (
+                    <ProtectedRoute namePerm="manage_settings">
+                        <Settings />
                     </ProtectedRoute>
                 ),
             },

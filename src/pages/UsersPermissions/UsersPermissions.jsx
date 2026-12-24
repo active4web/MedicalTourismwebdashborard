@@ -75,7 +75,7 @@ const UsersPermissions = () => {
         try {
             const res = await apiRequest("/admin/users");
             setItems(res.data?.items || []);
-            const hiddenPerms = new Set(["manage_categories", "manage_testimonials", "manage_sliders", "manage_settings"]);
+            const hiddenPerms = new Set(["manage_categories", "manage_testimonials", "manage_sliders"]);
             const rawGroups = res.data?.permission_groups || { admin: [], providers: [], finance: [], content: [] };
             setPermGroups({
                 admin: (rawGroups.admin || []).filter((p) => !hiddenPerms.has(p)),
