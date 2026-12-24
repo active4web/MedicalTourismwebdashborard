@@ -7,6 +7,7 @@ import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const emptyForm = {
     sub_category_id: "",
@@ -25,6 +26,7 @@ const emptyForm = {
 };
 
 const Partners = () => {
+    const { lang, t } = useDashboardLang();
     const [items, setItems] = useState([]);
     const [subCategories, setSubCategories] = useState([]);
     const [search, setSearch] = useState("");
@@ -143,34 +145,42 @@ const Partners = () => {
     };
 
     const columns = [
-        { name: "م", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "65px" },
-        { name: "اسم الشريك (عربي)", selector: (r) => r.name_ar, wrap: true },
-        { name: "الموقع", selector: (r) => r.location_ar || r.location_en || "—", wrap: true },
-        { name: "الاعتماد", selector: (r) => r.accreditation || "—", wrap: true },
+        { name: "#", selector: (_, idx) => (page - 1) * perPage + idx + 1, width: "65px" },
         {
-            name: "الحالة",
+            name: t("اسم الشريك", "Partner Name", "Nom du partenaire"),
+            selector: (r) => (lang === "en" ? r.name_en || r.name_ar : lang === "fr" ? r.name_fr || r.name_en || r.name_ar : r.name_ar),
+            wrap: true,
+        },
+        {
+            name: t("الموقع", "Location", "Lieu"),
+            selector: (r) => (lang === "en" ? r.location_en || r.location_ar : lang === "fr" ? r.location_fr || r.location_en || r.location_ar : r.location_ar || r.location_en) || "—",
+            wrap: true,
+        },
+        { name: t("الاعتماد", "Accreditation", "Accréditation"), selector: (r) => r.accreditation || "—", wrap: true },
+        {
+            name: t("الحالة", "Status", "Statut"),
             cell: (r) => (
                 <span className={`mt-badge ${r.is_active ? "active" : "inactive"}`}>
-                    {r.is_active ? "مفعّل" : "موقوف"}
+                    {r.is_active ? t("مفعّل", "Active", "Actif") : t("موقوف", "Inactive", "Inactif")}
                 </span>
             ),
             width: "100px",
         },
         {
-            name: "التحكم",
+            name: t("التحكم", "Actions", "Actions"),
             cell: (r) => (
                 <div className="control">
                     {busyId === r.id ? (
                         <SmallLoad />
                     ) : (
                         <div className="list-more">
-                            <button className="show" onClick={() => handleToggle(r.id)}>
+                            <button className="show" title={t("تفعيل/إيقاف", "Toggle", "Activer/Désactiver")} onClick={() => handleToggle(r.id)}>
                                 <Power />
                             </button>
-                            <button className="edit" onClick={() => openEdit(r)}>
+                            <button className="edit" title={t("تعديل", "Edit", "Modifier")} onClick={() => openEdit(r)}>
                                 <Edit />
                             </button>
-                            <button className="del" onClick={() => handleDelete(r.id)}>
+                            <button className="del" title={t("حذف", "Delete", "Supprimer")} onClick={() => handleDelete(r.id)}>
                                 <Trash />
                             </button>
                         </div>
@@ -185,16 +195,16 @@ const Partners = () => {
         <div className="partners-page">
             <div className="head-page">
                 <h2>
-                    الشركاء والمستشفيات ({items.length} —{" "}
-                    {items.filter((i) => i.is_active).length} مفعّل)
+                    {t("الشركاء والمستشفيات", "Partners & Hospitals", "Partenaires & Hôpitaux")} ({items.length} —{" "}
+                    {items.filter((i) => i.is_active).length} {t("مفعّل", "Active", "Actifs")})
                 </h2>
-                <button onClick={openCreate}>إضافة شريك</button>
+                <button onClick={openCreate}>{t("إضافة شريك", "Add Partner", "Ajouter un partenaire")}</button>
             </div>
 
             <div className="mt-filters">
                 <input
                     type="text"
-                    placeholder="بحث باسم المستشفى أو الشريك..."
+                    placeholder={t("بحث باسم المستشفى أو الشريك...", "Search hospital or partner...", "Rechercher un partenaire...")}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
@@ -203,7 +213,7 @@ const Partners = () => {
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا يوجد شركاء متاحون"
+                    noDataComponent={t("لا يوجد شركاء متاحون", "No partners found", "Aucun partenaire trouvé")}
                     columns={columns}
                     data={items}
                     pagination
@@ -352,8 +362,12 @@ const Partners = () => {
 
             <ConfirmDialog
                 open={Boolean(deleteTargetId)}
-                title="تأكيد حذف الشريك"
-                message="هل أنت متأكد من حذف هذا الشريك نهائياً؟"
+                title={t("تأكيد حذف الشريك", "Confirm Delete Partner", "Confirmer la suppression")}
+                message={t(
+                    "هل أنت متأكد من حذف هذا الشريك نهائياً؟",
+                    "Are you sure you want to permanently delete this partner?",
+                    "Voulez-vous vraiment supprimer définitivement ce partenaire ?"
+                )}
                 busy={busyId === deleteTargetId}
                 onConfirm={confirmDelete}
                 onCancel={() => setDeleteTargetId(null)}

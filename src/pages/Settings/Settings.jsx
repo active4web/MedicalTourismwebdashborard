@@ -72,7 +72,13 @@ const Settings = () => {
                 method: "PUT",
                 body: { settings },
             });
-            toast.success("تم حفظ إعدادات المنصة بنجاح.");
+            toast.success(
+                t(
+                    "تم حفظ إعدادات المنصة بنجاح.",
+                    "Platform settings saved successfully.",
+                    "Paramètres de la plateforme enregistrés avec succès."
+                )
+            );
             loadSettings();
         } catch (err) {
             toast.error(err.message);

@@ -8,13 +8,6 @@ import PopupModel from "../../components/PopupModel/PopupModel";
 import { useDashboardLang } from "../../context/DashboardLangContext";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 
-const CAT_LABELS = {
-    procedure: "إجراء طبي",
-    hotel: "إقامة فندقية",
-    transport: "انتقالات ومطار",
-    addon: "خدمات إضافية",
-};
-
 const emptyRule = {
     category: "procedure",
     code: "",
@@ -74,6 +67,25 @@ const PricingRules = () => {
         setShowModal(true);
     };
 
+    const getCatLabel = (cat) => {
+        const map = {
+            procedure: t("إجراء طبي", "Medical Procedure", "Acte médical"),
+            hotel: t("إقامة فندقية", "Hotel Stay", "Hébergement"),
+            transport: t("انتقالات ومطار", "Transfers & Airport", "Transferts & Aéroport"),
+            addon: t("خدمات إضافية", "Add-on Services", "Services additionnels"),
+        };
+        return map[cat] || cat;
+    };
+
+    const getUnitLabel = (unit) => {
+        const map = {
+            fixed: t("ثابت", "Fixed", "Fixe"),
+            per_night: t("لكل ليلة", "Per Night", "Par nuit"),
+            per_person: t("لكل شخص", "Per Person", "Par personne"),
+        };
+        return map[unit] || unit;
+    };
+
     const handleSave = async (e) => {
         e.preventDefault();
         setSaving(true);
@@ -87,13 +99,25 @@ const PricingRules = () => {
                     method: "PUT",
                     body: payload,
                 });
-                toast.success("تم تحديث السعر المرجعي للحاسبة.");
+                toast.success(
+                    t(
+                        "تم تحديث السعر المرجعي للحاسبة.",
+                        "Calculator reference price updated.",
+                        "Tarif de référence mis à jour."
+                    )
+                );
             } else {
                 await apiRequest("/admin/pricing-rules", {
                     method: "POST",
                     body: payload,
                 });
-                toast.success("تم إضافة بند التسعير بنجاح.");
+                toast.success(
+                    t(
+                        "تم إضافة بند التسعير بنجاح.",
+                        "Pricing rule added successfully.",
+                        "Règle tarifaire ajoutée avec succès."
+                    )
+                );
             }
             setShowModal(false);
             loadData();
@@ -111,7 +135,13 @@ const PricingRules = () => {
             await apiRequest(`/admin/pricing-rules/${deleteTargetId}`, {
                 method: "DELETE",
             });
-            toast.success("تم حذف بند التسعير بنجاح.");
+            toast.success(
+                t(
+                    "تم حذف بند التسعير بنجاح.",
+                    "Pricing rule deleted successfully.",
+                    "Règle tarifaire supprimée avec succès."
+                )
+            );
             setDeleteTargetId(null);
             loadData();
         } catch (err) {
@@ -122,32 +152,32 @@ const PricingRules = () => {
     };
 
     const columns = [
-        { name: "الفئة", selector: (r) => CAT_LABELS[r.category] || r.category, width: "130px" },
-        { name: "البند (عربي)", selector: (r) => r.label_ar, minWidth: "180px", wrap: true },
-        { name: "البند (EN)", selector: (r) => r.label_en || "—", minWidth: "150px", wrap: true },
-        { name: "البند (FR)", selector: (r) => r.label_fr || "—", minWidth: "150px", wrap: true },
-        { name: "السعر المرجعي (USD)", selector: (r) => `$${r.unit_price_usd}`, width: "145px" },
-        { name: "وحدة التسعير", selector: (r) => r.unit_type, width: "110px" },
+        { name: t("الفئة", "Category", "Catégorie"), selector: (r) => getCatLabel(r.category), width: "145px" },
+        { name: t("البند (عربي)", "Item (AR)", "Élément (AR)"), selector: (r) => r.label_ar, minWidth: "170px", wrap: true },
+        { name: t("البند (EN)", "Item (EN)", "Élément (EN)"), selector: (r) => r.label_en || "—", minWidth: "160px", wrap: true },
+        { name: t("البند (FR)", "Item (FR)", "Élément (FR)"), selector: (r) => r.label_fr || "—", minWidth: "160px", wrap: true },
+        { name: t("السعر المرجعي (USD)", "Reference Price (USD)", "Tarif réf. (USD)"), selector: (r) => `$${r.unit_price_usd}`, width: "155px" },
+        { name: t("وحدة التسعير", "Pricing Unit", "Unité"), selector: (r) => getUnitLabel(r.unit_type), width: "120px" },
         {
-            name: "الحالة",
+            name: t("الحالة", "Status", "Statut"),
             cell: (r) => (
                 <span className={`mt-badge ${r.is_active ? "active" : "inactive"}`}>
-                    {r.is_active ? "مفعّل" : "موقوف"}
+                    {r.is_active ? t("مفعّل", "Active", "Actif") : t("موقوف", "Inactive", "Inactif")}
                 </span>
             ),
-            width: "90px",
+            width: "95px",
         },
         {
-            name: "التحكم",
+            name: t("التحكم", "Actions", "Actions"),
             cell: (r) => (
                 <div className="control">
                     <div className="list-more">
-                        <button className="edit" title="تعديل" onClick={() => openEdit(r)}>
+                        <button className="edit" title={t("تعديل", "Edit", "Modifier")} onClick={() => openEdit(r)}>
                             <Edit />
                         </button>
                         <button
                             className="del"
-                            title="حذف"
+                            title={t("حذف", "Delete", "Supprimer")}
                             onClick={() => setDeleteTargetId(r.id)}
                         >
                             <Trash />
@@ -169,7 +199,7 @@ const PricingRules = () => {
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد قواعد تسعير"
+                    noDataComponent={t("لا توجد قواعد تسعير", "No pricing rules found", "Aucune règle tarifaire")}
                     columns={columns}
                     data={items}
                     pagination
@@ -180,23 +210,27 @@ const PricingRules = () => {
             {showModal && (
                 <PopupModel closePopup={() => setShowModal(false)}>
                     <form className="mt-modal-form" onSubmit={handleSave}>
-                        <h2>{editingId ? "تحديث السعر المرجعي" : "إضافة بند تسعير جديد"}</h2>
+                        <h2>
+                            {editingId
+                                ? t("تحديث السعر المرجعي", "Update Reference Price", "Mettre à jour le tarif")
+                                : t("إضافة بند تسعير جديد", "Add New Pricing Rule", "Ajouter une règle tarifaire")}
+                        </h2>
                         <div className="grid-2">
                             <label>
-                                الفئة
+                                {t("الفئة", "Category", "Catégorie")}
                                 <select
                                     value={form.category}
                                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                                     disabled={Boolean(editingId)}
                                 >
-                                    <option value="procedure">إجراء طبي (procedure)</option>
-                                    <option value="hotel">إقامة فندقية (hotel)</option>
-                                    <option value="transport">انتقالات ومطار (transport)</option>
-                                    <option value="addon">خدمات إضافية (addon)</option>
+                                    <option value="procedure">{t("إجراء طبي (procedure)", "Medical Procedure (procedure)", "Acte médical (procedure)")}</option>
+                                    <option value="hotel">{t("إقامة فندقية (hotel)", "Hotel Stay (hotel)", "Hébergement (hotel)")}</option>
+                                    <option value="transport">{t("انتقالات ومطار (transport)", "Transfers & Airport (transport)", "Transferts (transport)")}</option>
+                                    <option value="addon">{t("خدمات إضافية (addon)", "Add-on Services (addon)", "Services additionnels (addon)")}</option>
                                 </select>
                             </label>
                             <label>
-                                الكود الفريد (مثل proc_cardio)
+                                {t("الكود الفريد (مثل proc_cardio)", "Unique Code (e.g. proc_cardio)", "Code unique (ex. proc_cardio)")}
                                 <input
                                     value={form.code}
                                     onChange={(e) => setForm({ ...form, code: e.target.value })}
@@ -205,7 +239,7 @@ const PricingRules = () => {
                                 />
                             </label>
                             <label>
-                                اسم البند (عربي)
+                                {t("اسم البند (عربي)", "Item Name (AR)", "Nom (AR)")}
                                 <input
                                     value={form.label_ar}
                                     onChange={(e) => setForm({ ...form, label_ar: e.target.value })}
@@ -213,7 +247,7 @@ const PricingRules = () => {
                                 />
                             </label>
                             <label>
-                                اسم البند (EN)
+                                {t("اسم البند (EN)", "Item Name (EN)", "Nom (EN)")}
                                 <input
                                     value={form.label_en}
                                     onChange={(e) => setForm({ ...form, label_en: e.target.value })}
@@ -221,7 +255,7 @@ const PricingRules = () => {
                                 />
                             </label>
                             <label>
-                                اسم البند (FR)
+                                {t("اسم البند (FR)", "Item Name (FR)", "Nom (FR)")}
                                 <input
                                     value={form.label_fr}
                                     onChange={(e) => setForm({ ...form, label_fr: e.target.value })}
@@ -229,7 +263,7 @@ const PricingRules = () => {
                                 />
                             </label>
                             <label>
-                                السعر بالدولار (USD)
+                                {t("السعر بالدولار (USD)", "Price in USD", "Prix en USD")}
                                 <input
                                     type="number"
                                     step="0.01"
@@ -240,14 +274,14 @@ const PricingRules = () => {
                                 />
                             </label>
                             <label>
-                                وحدة التسعير
+                                {t("وحدة التسعير", "Pricing Unit", "Unité de tarification")}
                                 <select
                                     value={form.unit_type}
                                     onChange={(e) => setForm({ ...form, unit_type: e.target.value })}
                                 >
-                                    <option value="fixed">مبلغ ثابت (fixed)</option>
-                                    <option value="per_night">لكل ليلة (per_night)</option>
-                                    <option value="per_person">لكل شخص (per_person)</option>
+                                    <option value="fixed">{t("مبلغ ثابت (fixed)", "Fixed Amount (fixed)", "Montant fixe (fixed)")}</option>
+                                    <option value="per_night">{t("لكل ليلة (per_night)", "Per Night (per_night)", "Par nuit (per_night)")}</option>
+                                    <option value="per_person">{t("لكل شخص (per_person)", "Per Person (per_person)", "Par personne (per_person)")}</option>
                                 </select>
                             </label>
                         </div>
@@ -257,10 +291,10 @@ const PricingRules = () => {
                                 checked={form.is_active}
                                 onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
                             />
-                            مفعّل داخل حاسبة الموقع
+                            {t("مفعّل داخل حاسبة الموقع", "Active in website calculator", "Actif dans le calculateur du site")}
                         </label>
                         <button type="submit" disabled={saving}>
-                            {saving ? "جاري الحفظ..." : "حفظ"}
+                            {saving ? t("جاري الحفظ...", "Saving...", "Enregistrement...") : t("حفظ", "Save", "Enregistrer")}
                         </button>
                     </form>
                 </PopupModel>
@@ -268,8 +302,12 @@ const PricingRules = () => {
 
             <ConfirmDialog
                 open={Boolean(deleteTargetId)}
-                title="تأكيد حذف بند التسعير"
-                message="هل أنت متأكد من حذف بند التسعير هذا نهائياً؟"
+                title={t("تأكيد حذف بند التسعير", "Confirm Delete Pricing Rule", "Confirmer la suppression")}
+                message={t(
+                    "هل أنت متأكد من حذف بند التسعير هذا نهائياً؟",
+                    "Are you sure you want to permanently delete this pricing rule?",
+                    "Voulez-vous vraiment supprimer définitivement cette règle tarifaire ?"
+                )}
                 busy={deleting}
                 onConfirm={confirmDelete}
                 onCancel={() => setDeleteTargetId(null)}
