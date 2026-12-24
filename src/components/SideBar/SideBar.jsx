@@ -22,26 +22,28 @@ import {
     Wallet,
 } from "lucide-react";
 import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const SideBar = ({ onNavigate }) => {
     const location = useLocation();
     const user = getAuthUser();
+    const { t } = useDashboardLang();
 
     const sidebarGroups = [
         {
             key: "overview",
-            label: "لوحة القيادة",
+            label: t("لوحة القيادة", "Overview", "Vue d'ensemble"),
             items: [
                 {
                     id: 1,
-                    title: "الرئيسية",
+                    title: t("الرئيسية", "Dashboard", "Accueil"),
                     icon: <Home size={18} />,
                     path: "/",
                     permission: hasPermission(user, "view_overview"),
                 },
                 {
                     id: 17,
-                    title: "التقارير التنفيذية",
+                    title: t("التقارير التنفيذية", "Executive Reports", "Rapports Exécutifs"),
                     icon: <BarChart3 size={18} />,
                     path: "/reports",
                     permission: hasPermission(user, "view_overview"),
@@ -50,32 +52,32 @@ const SideBar = ({ onNavigate }) => {
         },
         {
             key: "catalog",
-            label: "المحتوى والكتالوج",
+            label: t("المحتوى والكتالوج", "Catalog & Content", "Catalogue & Contenu"),
             items: [
                 {
                     id: 2,
-                    title: "الخدمات الطبية",
+                    title: t("الخدمات الطبية", "Medical Services", "Services Médicaux"),
                     icon: <Briefcase size={18} />,
                     path: "/services",
                     permission: hasPermission(user, "manage_services"),
                 },
                 {
                     id: 3,
-                    title: "الشركاء والمستشفيات",
+                    title: t("الشركاء والمستشفيات", "Partners & Hospitals", "Partenaires & Hôpitaux"),
                     icon: <Building2 size={18} />,
                     path: "/partners",
                     permission: hasPermission(user, "manage_partners"),
                 },
                 {
                     id: 4,
-                    title: "الباقات العلاجية",
+                    title: t("الباقات العلاجية", "Treatment Packages", "Forfaits Médicaux"),
                     icon: <Package size={18} />,
                     path: "/packages",
                     permission: hasPermission(user, "manage_packages"),
                 },
                 {
                     id: 11,
-                    title: "أسعار حاسبة الباقات",
+                    title: t("أسعار حاسبة الباقات", "Calculator Pricing", "Tarifs Calculateur"),
                     icon: <Calculator size={18} />,
                     path: "/pricing-rules",
                     permission: hasPermission(user, "manage_packages"),
@@ -84,32 +86,32 @@ const SideBar = ({ onNavigate }) => {
         },
         {
             key: "patients",
-            label: "المرضى والحالات",
+            label: t("المرضى والحالات", "Patients & Cases", "Patients & Dossiers"),
             items: [
                 {
                     id: 5,
-                    title: "استشارات العملاء",
+                    title: t("استشارات العملاء", "Consultations", "Consultations"),
                     icon: <Users size={18} />,
                     path: "/customer-consulting",
                     permission: hasPermission(user, "manage_consultations"),
                 },
                 {
                     id: 9,
-                    title: "الحالات وعروض الأسعار",
+                    title: t("الحالات وعروض الأسعار", "Cases & Quotes", "Dossiers & Devis"),
                     icon: <ClipboardList size={18} />,
                     path: "/medical-cases",
                     permission: hasPermission(user, "manage_consultations"),
                 },
                 {
                     id: 18,
-                    title: "التطبيب عن بُعد والعمليات",
+                    title: t("التطبيب عن بُعد والعمليات", "Telemedicine & Ops", "Télémédecine & Ops"),
                     icon: <Video size={18} />,
                     path: "/operations",
                     permission: hasPermission(user, "manage_consultations"),
                 },
                 {
                     id: 6,
-                    title: "رسائل التواصل",
+                    title: t("رسائل التواصل", "Contact Messages", "Messages Contact"),
                     icon: <Mail size={18} />,
                     path: "/communication-clients",
                     permission: hasPermission(user, "manage_messages"),
@@ -118,25 +120,25 @@ const SideBar = ({ onNavigate }) => {
         },
         {
             key: "providers",
-            label: "مقدمو الخدمات",
+            label: t("مقدمو الخدمات", "Service Providers", "Prestataires"),
             items: [
                 {
                     id: 10,
-                    title: "اعتماد مقدمي الخدمة",
+                    title: t("اعتماد مقدمي الخدمة", "Provider Approvals", "Validation Prestataires"),
                     icon: <BadgeCheck size={18} />,
                     path: "/provider-approvals",
                     permission: hasPermission(user, "view_providers"),
                 },
                 {
                     id: 13,
-                    title: "تصنيفات مقدمي الخدمة",
+                    title: t("تصنيفات مقدمي الخدمة", "Provider Sectors", "Secteurs Prestataires"),
                     icon: <Layers size={18} />,
                     path: "/provider-types",
                     permission: hasPermission(user, "manage_provider_types"),
                 },
                 {
                     id: 14,
-                    title: "اعتماد باقات المقدمين",
+                    title: t("اعتماد باقات المقدمين", "Provider Packages", "Forfaits Prestataires"),
                     icon: <PackageCheck size={18} />,
                     path: "/provider-packages",
                     permission: hasPermission(user, "approve_packages"),
@@ -145,18 +147,18 @@ const SideBar = ({ onNavigate }) => {
         },
         {
             key: "finance_support",
-            label: "المالية والدعم",
+            label: t("المالية والدعم", "Finance & Support", "Finances & Support"),
             items: [
                 {
                     id: 15,
-                    title: "المحاسبة والتسويات",
+                    title: t("المحاسبة والتسويات", "Accounting & Payouts", "Comptabilité"),
                     icon: <Wallet size={18} />,
                     path: "/finance",
                     permission: hasPermission(user, "view_finance"),
                 },
                 {
                     id: 16,
-                    title: "تذاكر الدعم الفني",
+                    title: t("تذاكر الدعم الفني", "Support Tickets", "Tickets Support"),
                     icon: <LifeBuoy size={18} />,
                     path: "/support-tickets",
                     permission: hasPermission(user, "manage_support_tickets"),
@@ -165,32 +167,32 @@ const SideBar = ({ onNavigate }) => {
         },
         {
             key: "system",
-            label: "الإدارة والنظام",
+            label: t("الإدارة والنظام", "System & Admin", "Administration"),
             items: [
                 {
                     id: 7,
-                    title: "الإشعارات والأسئلة",
+                    title: t("الإشعارات والأسئلة", "Notifications & FAQs", "Notifications & FAQ"),
                     icon: <Bell size={18} />,
                     path: "/notifications-faqs",
                     permission: hasPermission(user, ["manage_notifications", "manage_faqs"]),
                 },
                 {
                     id: 8,
-                    title: "المستخدمين والصلاحيات",
+                    title: t("المستخدمين والصلاحيات", "Users & Permissions", "Utilisateurs & Rôles"),
                     icon: <ShieldCheck size={18} />,
                     path: "/users-permissions",
                     permission: hasPermission(user, "manage_users"),
                 },
                 {
                     id: 12,
-                    title: "سجل التدقيق الشامل",
+                    title: t("سجل التدقيق الشامل", "Audit Logs", "Journal d'Audit"),
                     icon: <FileLock2 size={18} />,
                     path: "/audit-logs",
                     permission: hasPermission(user, ["view_audit_logs", "manage_consultations"]),
                 },
                 {
                     id: 19,
-                    title: "إعدادات المنصة",
+                    title: t("إعدادات المنصة", "Platform Settings", "Paramètres"),
                     icon: <SettingsIcon size={18} />,
                     path: "/settings",
                     permission: hasPermission(user, "manage_settings"),
@@ -215,8 +217,8 @@ const SideBar = ({ onNavigate }) => {
                     />
                 </div>
                 <div className="brand-text">
-                    <h2>سياحة علاجية مصر</h2>
-                    <span>بوابة الإدارة المركزية</span>
+                    <h2>{t("سياحة علاجية مصر", "MadiBooking Egypt", "MadiBooking Égypte")}</h2>
+                    <span>{t("بوابة الإدارة المركزية", "Central Admin Portal", "Portail d'Administration")}</span>
                 </div>
             </div>
 

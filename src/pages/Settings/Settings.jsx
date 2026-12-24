@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { apiRequest } from "../../api/client";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const SETTING_FIELDS = [
     { key: "contact_phone", group: "contact", label_ar: "رقم الهاتف الرسمي", label_en: "Official Phone", label_fr: "Téléphone officiel" },
@@ -13,6 +14,7 @@ const SETTING_FIELDS = [
 ];
 
 const Settings = () => {
+    const { lang, t } = useDashboardLang();
     const [values, setValues] = useState({});
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -82,32 +84,38 @@ const Settings = () => {
     return (
         <div className="settings-page">
             <div className="head-page">
-                <h2>إعدادات المنصة والتواصل</h2>
+                <h2>{t("إعدادات المنصة والتواصل", "Platform & Contact Settings", "Paramètres de la Plateforme")}</h2>
             </div>
 
             <div style={{ background: "#fff", borderRadius: 16, padding: 24, border: "1px solid #e2e8f0", maxWidth: 820 }}>
                 <p style={{ color: "#475569", marginBottom: 18, lineHeight: 1.6 }}>
-                    إدارة بيانات التواصل الرسمية وروابط الشبكات الاجتماعية المعتمدة فقط. اترك الحقول فارغة لإبقائها مخفية حتى الاعتماد الرسمي.
+                    {t(
+                        "إدارة بيانات التواصل الرسمية وروابط الشبكات الاجتماعية المعتمدة فقط. اترك الحقول فارغة لإبقائها مخفية حتى الاعتماد الرسمي.",
+                        "Manage verified official contact details and social media URLs. Leave fields blank to keep them hidden until officially approved.",
+                        "Gérez les coordonnées officielles vérifiées et les liens sociaux. Laissez les champs vides pour les masquer jusqu'à validation."
+                    )}
                 </p>
 
                 {loading ? (
-                    <p style={{ color: "#64748b" }}>جاري تحميل الإعدادات...</p>
+                    <p style={{ color: "#64748b" }}>{t("جاري تحميل الإعدادات...", "Loading settings...", "Chargement...")}</p>
                 ) : (
                     <form className="mt-modal-form" onSubmit={handleSave}>
                         <div className="grid-2">
                             {SETTING_FIELDS.map((f) => (
                                 <label key={f.key}>
-                                    {f.label_ar} ({f.label_en})
+                                    {lang === "en" ? f.label_en : lang === "fr" ? f.label_fr : f.label_ar}
                                     <input
                                         value={values[f.key]?.value_ar || ""}
                                         onChange={(e) => updateField(f.key, f.group, e.target.value)}
-                                        placeholder={f.label_en}
+                                        placeholder={lang === "en" ? f.label_en : lang === "fr" ? f.label_fr : f.label_ar}
                                     />
                                 </label>
                             ))}
                         </div>
                         <button type="submit" disabled={saving} style={{ marginTop: 12, maxWidth: 220 }}>
-                            {saving ? "جاري الحفظ..." : "حفظ الإعدادات"}
+                            {saving
+                                ? t("جاري الحفظ...", "Saving...", "Enregistrement...")
+                                : t("حفظ الإعدادات", "Save Settings", "Enregistrer")}
                         </button>
                     </form>
                 )}

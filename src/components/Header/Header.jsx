@@ -1,6 +1,6 @@
 import "./Header.scss";
 import PopupModel from "../PopupModel/PopupModel";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Globe, LogOut, Menu, User } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -10,54 +10,47 @@ import {
 } from "../../utils/CookisAuth";
 import { apiRequest } from "../../api/client";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const ROLE_LABELS = {
-    admin: "مدير عام",
-    manager: "مدير عمليات",
-    editor: "محرر محتوى",
-    coordinator: "منسق طبي",
-    accountant: "محاسب مالي",
-    provider_reviewer: "مراجع مقدمي الخدمة",
-    support: "دعم فني",
+    admin: { ar: "مدير عام", en: "Super Admin", fr: "Super Admin" },
+    manager: { ar: "مدير عمليات", en: "Operations Manager", fr: "Responsable Opérations" },
+    editor: { ar: "محرر محتوى", en: "Content Editor", fr: "Éditeur" },
+    coordinator: { ar: "منسق طبي", en: "Medical Coordinator", fr: "Coordinateur Médical" },
+    accountant: { ar: "محاسب مالي", en: "Accountant", fr: "Comptable" },
+    provider_reviewer: { ar: "مراجع مقدمي الخدمة", en: "Provider Reviewer", fr: "Vérificateur Prestataires" },
+    support: { ar: "دعم فني", en: "Support Agent", fr: "Support" },
 };
 
 const PAGE_TITLES = [
-    { path: "/", title: "لوحة القيادة والملخص التنفيذي" },
-    { path: "/reports", title: "التقارير التنفيذية وتحليلات الأداء" },
-    { path: "/services", title: "إدارة الخدمات الطبية" },
-    { path: "/partners", title: "إدارة الشركاء والمستشفيات" },
-    { path: "/packages", title: "إدارة الباقات العلاجية" },
-    { path: "/pricing-rules", title: "أسعار حاسبة الباقات" },
-    { path: "/customer-consulting", title: "استشارات وطلبات العملاء" },
-    { path: "/medical-cases", title: "الحالات الطبية وعروض الأسعار" },
-    { path: "/operations", title: "مركز العمليات والتطبيب عن بُعد والطوارئ" },
-    { path: "/communication-clients", title: "رسائل التواصل" },
-    { path: "/provider-approvals", title: "إدارة واعتماد مقدمي الخدمة" },
-    { path: "/provider-types", title: "تصنيفات مقدمي الخدمة" },
-    { path: "/provider-packages", title: "اعتماد باقات مقدمي الخدمة" },
-    { path: "/finance", title: "المحاسبة والعمولات والتسويات" },
-    { path: "/support-tickets", title: "تذاكر الدعم الفني والمالي" },
-    { path: "/notifications-faqs", title: "الإشعارات والأسئلة الشائعة" },
+    { path: "/", title: "لوحة القيادة والملخص التنفيذي", title_en: "Dashboard & Executive Overview", title_fr: "Tableau de bord exécutif" },
+    { path: "/reports", title: "التقارير التنفيذية وتحليلات الأداء", title_en: "Executive Reports & Analytics", title_fr: "Rapports exécutifs" },
+    { path: "/services", title: "إدارة الخدمات الطبية", title_en: "Medical Services", title_fr: "Services Médicaux" },
+    { path: "/partners", title: "إدارة الشركاء والمستشفيات", title_en: "Partners & Hospitals", title_fr: "Partenaires & Hôpitaux" },
+    { path: "/packages", title: "إدارة الباقات العلاجية", title_en: "Treatment Packages", title_fr: "Forfaits Médicaux" },
+    { path: "/pricing-rules", title: "أسعار حاسبة الباقات", title_en: "Package Calculator Pricing", title_fr: "Tarifs du Calculateur" },
+    { path: "/customer-consulting", title: "استشارات وطلبات العملاء", title_en: "Client Consultations & Requests", title_fr: "Consultations Clients" },
+    { path: "/medical-cases", title: "الحالات الطبية وعروض الأسعار", title_en: "Medical Cases & Quotes", title_fr: "Dossiers Médicaux & Devis" },
+    { path: "/operations", title: "مركز العمليات والتطبيب عن بُعد والطوارئ", title_en: "Operations, Telemedicine & SOS", title_fr: "Opérations, Télémédecine & SOS" },
+    { path: "/communication-clients", title: "رسائل التواصل", title_en: "Contact Messages", title_fr: "Messages de Contact" },
+    { path: "/provider-approvals", title: "إدارة واعتماد مقدمي الخدمة", title_en: "Provider Approvals", title_fr: "Validation Prestataires" },
+    { path: "/provider-types", title: "تصنيفات مقدمي الخدمة", title_en: "Provider Categories & Sectors", title_fr: "Catégories Prestataires" },
+    { path: "/provider-packages", title: "اعتماد باقات مقدمي الخدمة", title_en: "Provider Package Approvals", title_fr: "Validation Forfaits Prestataires" },
+    { path: "/finance", title: "المحاسبة والعمولات والتسويات", title_en: "Accounting, Commissions & Settlements", title_fr: "Comptabilité & Règlements" },
+    { path: "/support-tickets", title: "تذاكر الدعم الفني والمالي", title_en: "Support & Finance Tickets", title_fr: "Tickets de Support" },
+    { path: "/notifications-faqs", title: "الإشعارات والأسئلة الشائعة", title_en: "Notifications & FAQs", title_fr: "Notifications & FAQ" },
     { path: "/users-permissions", title: "المستخدمين والصلاحيات", title_en: "Users & Permissions", title_fr: "Utilisateurs & Permissions" },
-    { path: "/audit-logs", title: "سجل التدقيق الشامل", title_en: "System Audit Logs", title_fr: "Journal d'audit" },
-    { path: "/settings", title: "إعدادات المنصة والتواصل", title_en: "Platform Settings", title_fr: "Paramètres de la plateforme" },
+    { path: "/audit-logs", title: "سجل التدقيق الشامل", title_en: "System Audit Logs", title_fr: "Journal d'Audit" },
+    { path: "/settings", title: "إعدادات المنصة والتواصل", title_en: "Platform & Contact Settings", title_fr: "Paramètres de la Plateforme" },
 ];
-
-const DASH_LANG_KEY = "mt_dashboard_lang";
 
 const Header = ({ onToggleSidebar }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const [profile, setProfile] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [uiLang, setUiLang] = useState(() => localStorage.getItem(DASH_LANG_KEY) || "ar");
+    const { lang: uiLang, setLang: setUiLang } = useDashboardLang();
     const user = getAuthUser();
-
-    useEffect(() => {
-        document.documentElement.lang = uiLang;
-        document.documentElement.dir = uiLang === "ar" ? "rtl" : "ltr";
-        localStorage.setItem(DASH_LANG_KEY, uiLang);
-    }, [uiLang]);
 
     const matchedPage = PAGE_TITLES.find((item) =>
         item.path === "/"
@@ -146,7 +139,7 @@ const Header = ({ onToggleSidebar }) => {
                         <span className="user-name">{user?.name || "Admin"}</span>
                         {user?.role && (
                             <span className="mt-role-chip">
-                                {ROLE_LABELS[user.role] || user.role}
+                                {ROLE_LABELS[user.role]?.[uiLang] || ROLE_LABELS[user.role]?.ar || user.role}
                             </span>
                         )}
                     </div>

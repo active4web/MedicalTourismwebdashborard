@@ -13,6 +13,7 @@ const SECTORS = {
     logistics: "لوجستي وانتقالات",
     tourism: "سياحي",
     language: "لغوي ومرافقة",
+    insurance: "التأمين والتعاقدات الدولية",
 };
 
 const STATUS_LABELS = {

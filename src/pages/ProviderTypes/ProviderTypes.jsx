@@ -12,6 +12,7 @@ const SECTORS = [
     { value: "logistics", label: "لوجستي وانتقالات" },
     { value: "tourism", label: "سياحي" },
     { value: "language", label: "لغوي ومرافقة" },
+    { value: "insurance", label: "التأمين والتعاقدات الدولية" },
 ];
 
 const emptyForm = {
