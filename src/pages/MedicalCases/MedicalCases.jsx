@@ -7,31 +7,37 @@ import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
 import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
 import PopupModel from "../../components/PopupModel/PopupModel";
-
-const CASE_STATUSES = [
-    { value: "", label: "كل الحالات" },
-    { value: "submitted", label: "تم التقديم" },
-    { value: "coordinator_review", label: "مراجعة المنسق" },
-    { value: "sent_to_providers", label: "مُرسلة للمستشفيات" },
-    { value: "quoted", label: "تم استلام عروض أسعار" },
-    { value: "approved", label: "معتمدة من المريض" },
-    { value: "visa_flight", label: "تأشيرة وطيران" },
-    { value: "in_egypt", label: "داخل مصر (العلاج)" },
-    { value: "completed", label: "مكتملة" },
-    { value: "cancelled", label: "ملغاة" },
-];
-
-const SHARE_DURATIONS = [
-    { value: 12, label: "12 ساعة" },
-    { value: 24, label: "24 ساعة" },
-    { value: 48, label: "48 ساعة" },
-    { value: 72, label: "72 ساعة (3 أيام)" },
-    { value: 168, label: "168 ساعة (أسبوع)" },
-];
+import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
+import { useDashboardLang } from "../../context/DashboardLangContext";
 
 const MedicalCases = () => {
+    const { lang, t } = useDashboardLang();
     const user = getAuthUser();
     const canAssign = hasPermission(user, "assign_cases");
+
+    const caseStatuses = [
+        { value: "", label: t("كل الحالات", "All Statuses", "Tous les statuts") },
+        { value: "submitted", label: t("تم التقديم", "Submitted", "Soumis") },
+        { value: "coordinator_review", label: t("مراجعة المنسق", "Coordinator Review", "Révision coordinateur") },
+        { value: "sent_to_providers", label: t("مُرسلة للمستشفيات", "Sent to Providers", "Envoyé aux prestataires") },
+        { value: "quoted", label: t("تم استلام عروض أسعار", "Quoted", "Devis reçu") },
+        { value: "approved", label: t("معتمدة من المريض", "Approved by Patient", "Approuvé par le patient") },
+        { value: "visa_flight", label: t("تأشيرة وطيران", "Visa & Flight", "Visa & Vol") },
+        { value: "in_egypt", label: t("داخل مصر (العلاج)", "In Egypt (Treatment)", "En Égypte (Traitement)") },
+        { value: "completed", label: t("مكتملة", "Completed", "Terminé") },
+        { value: "cancelled", label: t("ملغاة", "Cancelled", "Annulé") },
+    ];
+
+    const shareDurations = [
+        { value: 12, label: t("12 ساعة", "12 Hours", "12 heures") },
+        { value: 24, label: t("24 ساعة", "24 Hours", "24 heures") },
+        { value: 48, label: t("48 ساعة", "48 Hours", "48 heures") },
+        { value: 72, label: t("72 ساعة (3 أيام)", "72 Hours (3 Days)", "72 heures (3 jours)") },
+        { value: 168, label: t("168 ساعة (أسبوع)", "168 Hours (1 Week)", "168 heures (1 semaine)") },
+    ];
+
+    const getStatusLabel = (v) => caseStatuses.find((s) => s.value === v)?.label || v;
+    const dateLocale = lang === "ar" ? "ar-EG" : lang === "fr" ? "fr-FR" : "en-US";
 
     const [items, setItems] = useState([]);
     const [approvedProviders, setApprovedProviders] = useState([]);
@@ -39,6 +45,7 @@ const MedicalCases = () => {
     const [statusFilter, setStatusFilter] = useState("");
     const [search, setSearch] = useState("");
     const [selected, setSelected] = useState(null);
+    const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
     const [modalTab, setModalTab] = useState("status");
     const [detailsLoading, setDetailsLoading] = useState(false);
     const [caseDetails, setCaseDetails] = useState({
@@ -131,7 +138,13 @@ const MedicalCases = () => {
                 method: "PATCH",
                 body: form,
             });
-            toast.success("تم تحديث مسار الحالة الطبية بنجاح.");
+            toast.success(
+                t(
+                    "تم تحديث مسار الحالة الطبية بنجاح.",
+                    "Medical case workflow updated successfully.",
+                    "Suivi du dossier médical mis à jour avec succès."
+                )
+            );
             loadData();
             loadCaseDetails(selected.id);
         } catch (err) {
@@ -144,7 +157,13 @@ const MedicalCases = () => {
     const handleAssignProvider = async (e) => {
         e.preventDefault();
         if (!selected || !assignProviderId) {
-            toast.error("برجاء اختيار مقدم خدمة معتمد أولاً.");
+            toast.error(
+                t(
+                    "برجاء اختيار مقدم خدمة معتمد أولاً.",
+                    "Please select an approved provider first.",
+                    "Veuillez d'abord sélectionner un prestataire agréé."
+                )
+            );
             return;
         }
         setSaving(true);
@@ -153,7 +172,13 @@ const MedicalCases = () => {
                 method: "POST",
                 body: { provider_user_id: Number(assignProviderId) },
             });
-            toast.success("تم توزيع الحالة على مقدم الخدمة وتسجيلها في سجل التدقيق.");
+            toast.success(
+                t(
+                    "تم توزيع الحالة على مقدم الخدمة وتسجيلها في سجل التدقيق.",
+                    "Case assigned to provider and logged in audit trail.",
+                    "Dossier attribué au prestataire et enregistré dans l'audit."
+                )
+            );
             setAssignProviderId("");
             loadData();
             loadCaseDetails(selected.id);
@@ -167,7 +192,13 @@ const MedicalCases = () => {
     const handleShareDocument = async (e) => {
         e.preventDefault();
         if (!shareDocId || !shareProviderId) {
-            toast.error("برجاء اختيار الملف الطبي ومقدم الخدمة المعتمد.");
+            toast.error(
+                t(
+                    "برجاء اختيار الملف الطبي ومقدم الخدمة المعتمد.",
+                    "Please select both a medical document and an approved provider.",
+                    "Veuillez sélectionner un document médical et un prestataire agréé."
+                )
+            );
             return;
         }
         setSaving(true);
@@ -179,7 +210,13 @@ const MedicalCases = () => {
                     expires_in_hours: Number(shareHours),
                 },
             });
-            toast.success("تمت مشاركة الملف الطبي بصلاحية مؤقتة ومسجّلة في التدقيق.");
+            toast.success(
+                t(
+                    "تمت مشاركة الملف الطبي بصلاحية مؤقتة ومسجّلة في التدقيق.",
+                    "Medical document shared with temporary access and logged.",
+                    "Document médical partagé temporairement et enregistré."
+                )
+            );
             setShareDocId("");
             if (selected) loadCaseDetails(selected.id);
         } catch (err) {
@@ -193,7 +230,13 @@ const MedicalCases = () => {
         setSaving(true);
         try {
             await apiRequest(`/admin/document-shares/${shareId}`, { method: "DELETE" });
-            toast.success("تم إلغاء مشاركة الملف الطبي فورًا.");
+            toast.success(
+                t(
+                    "تم إلغاء مشاركة الملف الطبي فورًا.",
+                    "Document share revoked immediately.",
+                    "Partage du document révoqué immédiatement."
+                )
+            );
             if (selected) loadCaseDetails(selected.id);
         } catch (err) {
             toast.error(err.message);
@@ -202,16 +245,22 @@ const MedicalCases = () => {
         }
     };
 
-    const handleArchiveCase = async () => {
+    const confirmArchiveCase = async () => {
         if (!selected) return;
-        if (!window.confirm("أرشفة هذه الحالة (لا يتم حذف البيانات الطبية نهائياً)؟")) return;
         setSaving(true);
         try {
             await apiRequest(`/admin/cases/${selected.id}/archive`, {
                 method: "PATCH",
-                body: { reason: "أرشفة من شاشة إدارة الحالات" },
+                body: { reason: "Archived from Medical Cases screen" },
             });
-            toast.success("تمت أرشفة الحالة بنجاح.");
+            toast.success(
+                t(
+                    "تمت أرشفة الحالة بنجاح.",
+                    "Case archived successfully.",
+                    "Dossier archivé avec succès."
+                )
+            );
+            setConfirmArchiveOpen(false);
             setSelected(null);
             loadData();
         } catch (err) {
@@ -222,31 +271,35 @@ const MedicalCases = () => {
     };
 
     const columns = [
-        { name: "كود الحالة", selector: (r) => r.case_code, width: "155px" },
-        { name: "المريض", selector: (r) => r.patient_name, minWidth: "150px", wrap: true },
-        { name: "التخصص", selector: (r) => r.specialty, minWidth: "160px", wrap: true },
+        { name: t("كود الحالة", "Case Code", "Code dossier"), selector: (r) => r.case_code, width: "155px" },
+        { name: t("المريض", "Patient", "Patient"), selector: (r) => r.patient_name, minWidth: "150px", wrap: true },
+        { name: t("التخصص", "Specialty", "Spécialité"), selector: (r) => r.specialty, minWidth: "160px", wrap: true },
         {
-            name: "التقدير",
+            name: t("التقدير", "Estimate", "Estimation"),
             selector: (r) => `${r.currency || "USD"} ${r.estimated_total || 0}`,
             width: "120px",
         },
         {
-            name: "العروض",
+            name: t("العروض", "Quotes", "Devis"),
             selector: (r) => r.quotations?.length || 0,
             width: "85px",
             center: true,
         },
         {
-            name: "المرحلة",
-            cell: (r) => <span className={`mt-badge ${r.status}`}>{r.status}</span>,
-            width: "145px",
+            name: t("المرحلة", "Stage", "Étape"),
+            cell: (r) => <span className={`mt-badge ${r.status}`}>{getStatusLabel(r.status)}</span>,
+            width: "155px",
         },
         {
-            name: "إدارة وتوزيع",
+            name: t("إدارة وتوزيع", "Manage", "Gérer"),
             cell: (r) => (
                 <div className="control">
                     <div className="list-more">
-                        <button className="show" title="إدارة وتوزيع ومشاركة ملفات" onClick={() => openCase(r)}>
+                        <button
+                            className="show"
+                            title={t("إدارة وتوزيع ومشاركة ملفات", "Manage, Assign & Share Files", "Gérer, attribuer et partager")}
+                            onClick={() => openCase(r)}
+                        >
                             <Eye />
                         </button>
                     </div>
@@ -259,18 +312,29 @@ const MedicalCases = () => {
     return (
         <div className="medical-cases-page">
             <div className="head-page">
-                <h2>إدارة الحالات وتوزيعها ومشاركة الملفات ({items.length})</h2>
+                <h2>
+                    {t(
+                        "إدارة الحالات وتوزيعها ومشاركة الملفات",
+                        "Medical Cases, Assignment & File Sharing",
+                        "Dossiers Médicaux, Attribution & Partage"
+                    )}{" "}
+                    ({items.length})
+                </h2>
             </div>
 
             <div className="mt-filters">
                 <input
                     type="text"
-                    placeholder="بحث بكود الحالة أو اسم المريض أو التخصص..."
+                    placeholder={t(
+                        "بحث بكود الحالة أو اسم المريض أو التخصص...",
+                        "Search by case code, patient name, or specialty...",
+                        "Rechercher par code, patient ou spécialité..."
+                    )}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                    {CASE_STATUSES.map((s) => (
+                    {caseStatuses.map((s) => (
                         <option key={s.value} value={s.value}>
                             {s.label}
                         </option>
@@ -281,7 +345,7 @@ const MedicalCases = () => {
             <div className="table">
                 <DataTable
                     progressPending={loading}
-                    noDataComponent="لا توجد حالات طبية حالياً"
+                    noDataComponent={t("لا توجد حالات طبية حالياً", "No medical cases available", "Aucun dossier médical")}
                     columns={columns}
                     data={items}
                     pagination
@@ -293,64 +357,64 @@ const MedicalCases = () => {
                 <PopupModel closePopup={() => setSelected(null)}>
                     <div className="mt-modal-form">
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                            <h2 style={{ margin: 0 }}>الحالة الطبية {selected.case_code}</h2>
+                            <h2 style={{ margin: 0 }}>
+                                {t("الحالة الطبية", "Medical Case", "Dossier médical")} {selected.case_code}
+                            </h2>
                             <button
                                 type="button"
-                                onClick={handleArchiveCase}
+                                onClick={() => setConfirmArchiveOpen(true)}
                                 disabled={saving}
                                 style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", cursor: "pointer", fontSize: 12.5, fontWeight: 700 }}
                             >
-                                <Archive size={14} /> أرشفة الحالة
+                                <Archive size={14} /> {t("أرشفة الحالة", "Archive Case", "Archiver")}
                             </button>
                         </div>
 
                         <p style={{ margin: "8px 0" }}>
-                            <strong>المريض:</strong> {selected.patient_name} ({selected.country || "—"}) •{" "}
-                            <strong>التخصص:</strong> {selected.specialty} •{" "}
-                            <strong>الإقامة:</strong> {selected.stay_nights} ليالٍ
+                            <strong>{t("المريض:", "Patient:", "Patient :")}</strong> {selected.patient_name} ({selected.country || "—"}) •{" "}
+                            <strong>{t("التخصص:", "Specialty:", "Spécialité :")}</strong> {selected.specialty} •{" "}
+                            <strong>{t("الإقامة:", "Stay:", "Séjour :")}</strong> {selected.stay_nights} {t("ليالٍ", "nights", "nuits")}
                         </p>
                         <p style={{ fontSize: 13, color: "#475569", marginTop: 0 }}>
-                            <strong>الملخص الطبي:</strong> {selected.medical_summary}
+                            <strong>{t("الملخص الطبي:", "Medical Summary:", "Résumé médical :")}</strong> {selected.medical_summary}
                         </p>
 
-                        {/* Modal Sub-Tabs */}
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14, borderBottom: "1px solid #e2e8f0", paddingBottom: 10 }}>
                             {[
-                                { id: "status", label: "مسار الحالة والعروض" },
-                                ...(canAssign ? [{ id: "assign", label: `توزيع مقدمي الخدمة (${caseDetails.assignments.length})` }] : []),
-                                ...(canAssign ? [{ id: "shares", label: `مشاركة الملفات (${caseDetails.patient_documents.length})` }] : []),
-                                { id: "audit", label: `سجل التدقيق (${caseDetails.audit_logs.length + caseDetails.document_audit_logs.length})` },
-                            ].map((t) => (
+                                { id: "status", label: t("مسار الحالة والعروض", "Status & Quotes", "Statut & Devis") },
+                                ...(canAssign ? [{ id: "assign", label: `${t("توزيع مقدمي الخدمة", "Assign Providers", "Prestataires")} (${caseDetails.assignments.length})` }] : []),
+                                ...(canAssign ? [{ id: "shares", label: `${t("مشاركة الملفات", "File Shares", "Partage fichiers")} (${caseDetails.patient_documents.length})` }] : []),
+                                { id: "audit", label: `${t("سجل التدقيق", "Audit Trail", "Journal d'audit")} (${caseDetails.audit_logs.length + caseDetails.document_audit_logs.length})` },
+                            ].map((tabItem) => (
                                 <button
-                                    key={t.id}
+                                    key={tabItem.id}
                                     type="button"
-                                    onClick={() => setModalTab(t.id)}
+                                    onClick={() => setModalTab(tabItem.id)}
                                     style={{
                                         padding: "7px 12px",
                                         borderRadius: 999,
                                         border: "1px solid #00204a",
-                                        background: modalTab === t.id ? "#00204a" : "#ffffff",
-                                        color: modalTab === t.id ? "#ffffff" : "#00204a",
+                                        background: modalTab === tabItem.id ? "#00204a" : "#ffffff",
+                                        color: modalTab === tabItem.id ? "#ffffff" : "#00204a",
                                         fontWeight: 700,
                                         fontSize: 12.5,
                                         cursor: "pointer",
                                     }}
                                 >
-                                    {t.label}
+                                    {tabItem.label}
                                 </button>
                             ))}
                         </div>
 
-                        {/* TAB 1: Status & Quotations */}
                         {modalTab === "status" && (
                             <form onSubmit={handleSave}>
                                 {(selected.quotations || []).length > 0 && (
                                     <div className="perm-group">
-                                        <h4>عروض الأسعار المستلمة ({selected.quotations.length})</h4>
+                                        <h4>{t("عروض الأسعار المستلمة", "Received Quotations", "Devis reçus")} ({selected.quotations.length})</h4>
                                         {selected.quotations.map((q) => (
                                             <div key={q.id} style={{ padding: "8px 0", borderBottom: "1px solid #e2e8f0", fontSize: 13 }}>
                                                 <strong>{q.provider_name}</strong> — {q.procedure_type} |{" "}
-                                                <strong>{q.currency} {q.procedure_cost}</strong> ({q.days_before}+{q.days_during}+{q.days_after} أيام) —{" "}
+                                                <strong>{q.currency} {q.procedure_cost}</strong> ({q.days_before}+{q.days_during}+{q.days_after} {t("أيام", "days", "jours")}) —{" "}
                                                 <span className={`mt-badge ${q.status}`}>{q.status}</span>
                                             </div>
                                         ))}
@@ -359,46 +423,49 @@ const MedicalCases = () => {
 
                                 <div className="grid-2">
                                     <label>
-                                        مرحلة الرحلة الطبية
+                                        {t("مرحلة الرحلة الطبية", "Medical Journey Stage", "Étape du parcours")}
                                         <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                                            {CASE_STATUSES.filter((s) => s.value).map((s) => (
+                                            {caseStatuses.filter((s) => s.value).map((s) => (
                                                 <option key={s.value} value={s.value}>{s.label}</option>
                                             ))}
                                         </select>
                                     </label>
                                     <label>
-                                        حالة التأشيرة الطبية
-                                        <input value={form.visa_status} placeholder="مثل: قيد الاستخراج / صدرت" onChange={(e) => setForm({ ...form, visa_status: e.target.value })} />
+                                        {t("حالة التأشيرة الطبية", "Medical Visa Status", "Statut du visa médical")}
+                                        <input
+                                            value={form.visa_status}
+                                            placeholder={t("مثل: قيد الاستخراج / صدرت", "e.g., Processing / Issued", "ex. En cours / Délivré")}
+                                            onChange={(e) => setForm({ ...form, visa_status: e.target.value })}
+                                        />
                                     </label>
                                     <label>
-                                        تفاصيل الطيران والاستقبال
+                                        {t("تفاصيل الطيران والاستقبال", "Flight & Airport Transfer", "Vol & Accueil aéroport")}
                                         <input value={form.flight_details} onChange={(e) => setForm({ ...form, flight_details: e.target.value })} />
                                     </label>
                                     <label>
-                                        تفاصيل الفندق / الإقامة
+                                        {t("تفاصيل الفندق / الإقامة", "Hotel / Accommodation Details", "Détails hôtel / séjour")}
                                         <input value={form.hotel_details} onChange={(e) => setForm({ ...form, hotel_details: e.target.value })} />
                                     </label>
                                 </div>
 
                                 <label>
-                                    ملاحظات المنسق العام
+                                    {t("ملاحظات المنسق العام", "Coordinator Notes", "Notes du coordinateur")}
                                     <textarea value={form.coordinator_notes} onChange={(e) => setForm({ ...form, coordinator_notes: e.target.value })} />
                                 </label>
 
                                 <button type="submit" disabled={saving}>
-                                    {saving ? "جاري الحفظ..." : "حفظ التحديث"}
+                                    {saving ? t("جاري الحفظ...", "Saving...", "Enregistrement...") : t("حفظ التحديث", "Save Update", "Enregistrer")}
                                 </button>
                             </form>
                         )}
 
-                        {/* TAB 2: Assign Approved Provider */}
                         {modalTab === "assign" && canAssign && (
                             <div>
                                 <form onSubmit={handleAssignProvider} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 16 }}>
                                     <label style={{ flex: "1 1 240px" }}>
-                                        اختيار مقدم خدمة معتمد لتوزيع الحالة
+                                        {t("اختيار مقدم خدمة معتمد لتوزيع الحالة", "Select Approved Provider", "Sélectionner un prestataire agréé")}
                                         <select value={assignProviderId} onChange={(e) => setAssignProviderId(e.target.value)} required>
-                                            <option value="">— اختر مقدم خدمة معتمد —</option>
+                                            <option value="">{t("— اختر مقدم خدمة معتمد —", "— Select Approved Provider —", "— Choisir un prestataire —")}</option>
                                             {approvedProviders.map((p) => (
                                                 <option key={p.user_id} value={p.user_id}>
                                                     {p.is_test_account ? "[TEST] " : ""}{p.organization_name} ({p.city || p.sector})
@@ -407,22 +474,24 @@ const MedicalCases = () => {
                                         </select>
                                     </label>
                                     <button type="submit" disabled={saving} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px" }}>
-                                        <UserPlus size={16} /> توزيع الحالة
+                                        <UserPlus size={16} /> {t("توزيع الحالة", "Assign Case", "Attribuer")}
                                     </button>
                                 </form>
 
-                                <h4>مقدمو الخدمة المُسند إليهم هذه الحالة</h4>
+                                <h4>{t("مقدمو الخدمة المُسند إليهم هذه الحالة", "Assigned Providers", "Prestataires attribués")}</h4>
                                 {detailsLoading ? (
-                                    <p>جاري التحميل...</p>
+                                    <p>{t("جاري التحميل...", "Loading...", "Chargement...")}</p>
                                 ) : caseDetails.assignments.length === 0 ? (
-                                    <p style={{ color: "#64748b", fontSize: 13 }}>لم يتم توزيع هذه الحالة على أي مقدم خدمة بعد.</p>
+                                    <p style={{ color: "#64748b", fontSize: 13 }}>
+                                        {t("لم يتم توزيع هذه الحالة على أي مقدم خدمة بعد.", "This case has not been assigned to any provider yet.", "Aucun prestataire attribué pour le moment.")}
+                                    </p>
                                 ) : (
                                     caseDetails.assignments.map((a) => (
                                         <div key={a.id} style={{ padding: 10, border: "1px solid #e2e8f0", borderRadius: 10, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                                             <div>
                                                 <strong>{a.provider?.organization_name || a.provider?.name}</strong>
-                                                {a.rejection_reason && <div style={{ fontSize: 12, color: "#b91c1c" }}>سبب الرفض: {a.rejection_reason}</div>}
-                                                {a.info_request_note && <div style={{ fontSize: 12, color: "#92400e" }}>طلب معلومات: {a.info_request_note}</div>}
+                                                {a.rejection_reason && <div style={{ fontSize: 12, color: "#b91c1c" }}>{t("سبب الرفض:", "Rejection reason:", "Motif du refus :")} {a.rejection_reason}</div>}
+                                                {a.info_request_note && <div style={{ fontSize: 12, color: "#92400e" }}>{t("طلب معلومات:", "Info request:", "Demande d'infos :")} {a.info_request_note}</div>}
                                             </div>
                                             <span className={`mt-badge ${a.status}`}>{a.status}</span>
                                         </div>
@@ -431,23 +500,28 @@ const MedicalCases = () => {
                             </div>
                         )}
 
-                        {/* TAB 3: Timed Medical Document Sharing & Revocation */}
                         {modalTab === "shares" && canAssign && (
                             <div>
                                 <p style={{ fontSize: 12.5, color: "#0369a1", background: "#e0f2fe", padding: "8px 12px", borderRadius: 8, marginTop: 0 }}>
-                                    لا يرى مقدم الخدمة إلا الملفات التي تُشارك معه هنا وخلال مدة الصلاحية المحددة فقط، ويمكن إلغاء المشاركة في أي لحظة.
+                                    {t(
+                                        "لا يرى مقدم الخدمة إلا الملفات التي تُشارك معه هنا وخلال مدة الصلاحية المحددة فقط، ويمكن إلغاء المشاركة في أي لحظة.",
+                                        "Providers can only access files explicitly shared here within the allowed duration, and access can be revoked anytime.",
+                                        "Les prestataires ne voient que les fichiers partagés ici pendant la durée définie, révocables à tout moment."
+                                    )}
                                 </p>
 
                                 {caseDetails.patient_documents.length === 0 ? (
-                                    <p style={{ color: "#64748b", fontSize: 13 }}>لم يرفع المريض أي ملفات طبية في حسابه حتى الآن.</p>
+                                    <p style={{ color: "#64748b", fontSize: 13 }}>
+                                        {t("لم يرفع المريض أي ملفات طبية في حسابه حتى الآن.", "The patient has not uploaded any medical documents yet.", "Aucun document médical téléversé.")}
+                                    </p>
                                 ) : (
                                     <>
                                         <form onSubmit={handleShareDocument} style={{ display: "grid", gap: 10, background: "#f8fafc", padding: 12, borderRadius: 10, marginBottom: 14 }}>
                                             <div className="grid-2">
                                                 <label>
-                                                    الملف الطبي للمريض
+                                                    {t("الملف الطبي للمريض", "Patient Medical Document", "Document médical")}
                                                     <select value={shareDocId} onChange={(e) => setShareDocId(e.target.value)} required>
-                                                        <option value="">— اختر ملفًا —</option>
+                                                        <option value="">{t("— اختر ملفًا —", "— Select File —", "— Choisir un fichier —")}</option>
                                                         {caseDetails.patient_documents.map((d) => (
                                                             <option key={d.id} value={d.id}>
                                                                 {d.title} ({d.original_name || d.category})
@@ -456,9 +530,9 @@ const MedicalCases = () => {
                                                     </select>
                                                 </label>
                                                 <label>
-                                                    مقدم الخدمة المعتمد
+                                                    {t("مقدم الخدمة المعتمد", "Approved Provider", "Prestataire agréé")}
                                                     <select value={shareProviderId} onChange={(e) => setShareProviderId(e.target.value)} required>
-                                                        <option value="">— اختر مقدم خدمة —</option>
+                                                        <option value="">{t("— اختر مقدم خدمة —", "— Select Provider —", "— Choisir un prestataire —")}</option>
                                                         {approvedProviders.map((p) => (
                                                             <option key={p.user_id} value={p.user_id}>
                                                                 {p.is_test_account ? "[TEST] " : ""}{p.organization_name}
@@ -469,27 +543,29 @@ const MedicalCases = () => {
                                             </div>
                                             <div style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
                                                 <label style={{ flex: 1 }}>
-                                                    مدة صلاحية المشاركة
+                                                    {t("مدة صلاحية المشاركة", "Share Expiry Duration", "Durée de validité")}
                                                     <select value={shareHours} onChange={(e) => setShareHours(Number(e.target.value))}>
-                                                        {SHARE_DURATIONS.map((d) => (
+                                                        {shareDurations.map((d) => (
                                                             <option key={d.value} value={d.value}>{d.label}</option>
                                                         ))}
                                                     </select>
                                                 </label>
                                                 <button type="submit" disabled={saving} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 16px" }}>
-                                                    <Share2 size={16} /> مشاركة مؤقتة
+                                                    <Share2 size={16} /> {t("مشاركة مؤقتة", "Share Temporarily", "Partager")}
                                                 </button>
                                             </div>
                                         </form>
 
-                                        <h4>المشاركات الحالية والسابقة</h4>
+                                        <h4>{t("المشاركات الحالية والسابقة", "Active & Past Shares", "Partages actifs et passés")}</h4>
                                         {caseDetails.patient_documents.map((d) => (
                                             <div key={d.id} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: 10, marginBottom: 10 }}>
                                                 <div style={{ fontWeight: 700, marginBottom: 6 }}>
                                                     {d.title} <span style={{ fontSize: 12, color: "#64748b" }}>({d.original_name})</span>
                                                 </div>
                                                 {(d.shares || []).length === 0 ? (
-                                                    <div style={{ fontSize: 12, color: "#64748b" }}>غير مشارك مع أي مقدم خدمة.</div>
+                                                    <div style={{ fontSize: 12, color: "#64748b" }}>
+                                                        {t("غير مشارك مع أي مقدم خدمة.", "Not shared with any provider.", "Non partagé.")}
+                                                    </div>
                                                 ) : (
                                                     d.shares.map((s) => (
                                                         <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, padding: "6px 0", borderTop: "1px dashed #e2e8f0", fontSize: 12.5 }}>
@@ -497,11 +573,11 @@ const MedicalCases = () => {
                                                                 <strong>{s.provider_name}</strong> —{" "}
                                                                 {s.is_active ? (
                                                                     <span style={{ color: "#15803d", fontWeight: 700 }}>
-                                                                        نشطة حتى {new Date(s.expires_at).toLocaleString("ar-EG")}
+                                                                        {t("نشطة حتى", "Active until", "Actif jusqu'au")} {new Date(s.expires_at).toLocaleString(dateLocale)}
                                                                     </span>
                                                                 ) : (
                                                                     <span style={{ color: "#b91c1c" }}>
-                                                                        {s.revoked_at ? "ملغاة" : "منتهية الصلاحية"}
+                                                                        {s.revoked_at ? t("ملغاة", "Revoked", "Révoqué") : t("منتهية الصلاحية", "Expired", "Expiré")}
                                                                     </span>
                                                                 )}
                                                             </div>
@@ -512,7 +588,7 @@ const MedicalCases = () => {
                                                                     onClick={() => handleRevokeShare(s.id)}
                                                                     style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 10px", borderRadius: 7, background: "#fee2e2", color: "#991b1b", border: "1px solid #fca5a5", cursor: "pointer", fontSize: 12, fontWeight: 700 }}
                                                                 >
-                                                                    <Trash2 size={13} /> إلغاء المشاركة
+                                                                    <Trash2 size={13} /> {t("إلغاء المشاركة", "Revoke", "Révoquer")}
                                                                 </button>
                                                             )}
                                                         </div>
@@ -525,31 +601,32 @@ const MedicalCases = () => {
                             </div>
                         )}
 
-                        {/* TAB 4: Inline Case & Document Audit Trail */}
                         {modalTab === "audit" && (
                             <div>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                                     <h4 style={{ margin: 0, display: "flex", alignItems: "center", gap: 6 }}>
-                                        <ShieldCheck size={17} /> سجل تدقيق الحالة والملفات الطبية
+                                        <ShieldCheck size={17} /> {t("سجل تدقيق الحالة والملفات الطبية", "Case & Document Audit Log", "Journal d'audit")}
                                     </h4>
                                     <Link to="/audit-logs" style={{ fontSize: 12.5, fontWeight: 700, color: "#00204a" }}>
-                                        فتح السجل الشامل ↗
+                                        {t("فتح السجل الشامل ↗", "Open Full Audit Log ↗", "Journal complet ↗")}
                                     </Link>
                                 </div>
                                 {caseDetails.audit_logs.length === 0 && caseDetails.document_audit_logs.length === 0 ? (
-                                    <p style={{ color: "#64748b", fontSize: 13 }}>لا توجد أحداث تدقيق مسجلة لهذه الحالة بعد.</p>
+                                    <p style={{ color: "#64748b", fontSize: 13 }}>
+                                        {t("لا توجد أحداث تدقيق مسجلة لهذه الحالة بعد.", "No audit events recorded for this case yet.", "Aucun événement d'audit enregistré.")}
+                                    </p>
                                 ) : (
                                     <div style={{ maxHeight: 260, overflowY: "auto", display: "grid", gap: 6 }}>
                                         {caseDetails.document_audit_logs.map((l) => (
                                             <div key={`doc-${l.id}`} style={{ padding: 8, background: "#f8fafc", borderRadius: 8, fontSize: 12.5 }}>
-                                                <strong>[ملف طبي: {l.action}]</strong> بواسطة {l.actor?.name || l.actor_role} —{" "}
-                                                {l.created_at ? new Date(l.created_at).toLocaleString("ar-EG") : ""}
+                                                <strong>[{t("ملف طبي", "Document", "Document")}: {l.action}]</strong> {t("بواسطة", "by", "par")} {l.actor?.name || l.actor_role} —{" "}
+                                                {l.created_at ? new Date(l.created_at).toLocaleString(dateLocale) : ""}
                                             </div>
                                         ))}
                                         {caseDetails.audit_logs.map((l) => (
                                             <div key={`sys-${l.id}`} style={{ padding: 8, background: "#f8fafc", borderRadius: 8, fontSize: 12.5 }}>
-                                                <strong>[{l.action}]</strong> بواسطة {l.actor?.name || l.actor_role} —{" "}
-                                                {l.created_at ? new Date(l.created_at).toLocaleString("ar-EG") : ""}
+                                                <strong>[{l.action}]</strong> {t("بواسطة", "by", "par")} {l.actor?.name || l.actor_role} —{" "}
+                                                {l.created_at ? new Date(l.created_at).toLocaleString(dateLocale) : ""}
                                             </div>
                                         ))}
                                     </div>
@@ -559,6 +636,20 @@ const MedicalCases = () => {
                     </div>
                 </PopupModel>
             )}
+
+            <ConfirmDialog
+                open={confirmArchiveOpen}
+                title={t("تأكيد أرشفة الحالة", "Confirm Archive Case", "Confirmer l'archivage")}
+                message={t(
+                    "هل تريد أرشفة هذه الحالة؟ (لا يتم حذف البيانات الطبية نهائياً)",
+                    "Archive this medical case? (Medical records are never permanently deleted.)",
+                    "Archiver ce dossier médical ? (Les données médicales ne sont jamais supprimées définitivement.)"
+                )}
+                confirmLabel={t("أرشفة الحالة", "Archive Case", "Archiver")}
+                busy={saving}
+                onConfirm={confirmArchiveCase}
+                onCancel={() => setConfirmArchiveOpen(false)}
+            />
         </div>
     );
 };
