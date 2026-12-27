@@ -69,6 +69,13 @@ const SideBar = ({ onNavigate }) => {
                     permission: hasPermission(user, "manage_partners"),
                 },
                 {
+                    id: 21,
+                    title: t("القوى البشرية الطبية", "Medical Staff & Doctors", "Personnel Médical"),
+                    icon: <Users size={18} />,
+                    path: "/medical-staff",
+                    permission: hasPermission(user, "manage_partners"),
+                },
+                {
                     id: 4,
                     title: t("الباقات العلاجية", "Treatment Packages", "Forfaits Médicaux"),
                     icon: <Package size={18} />,

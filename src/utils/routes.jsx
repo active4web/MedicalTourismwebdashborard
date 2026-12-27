@@ -7,6 +7,7 @@ import ProtectedLogin from "../components/ProtectedLogin/ProtectedLogin";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import Services from "../pages/Services/Services";
 import Partners from "../pages/Partners/Partners";
+import MedicalStaff from "../pages/MedicalStaff/MedicalStaff";
 import Packages from "../pages/Packages/Packages";
 import CustomerConsulting from "../pages/CustomerConsulting/CustomerConsulting";
 import CommunicationClients from "../pages/CommunicationClients/CommunicationClients";
@@ -68,6 +69,14 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="manage_partners">
                         <Partners />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/medical-staff",
+                element: (
+                    <ProtectedRoute namePerm="manage_partners">
+                        <MedicalStaff />
                     </ProtectedRoute>
                 ),
             },
