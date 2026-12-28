@@ -7,6 +7,7 @@ import { apiRequest } from "../../api/client";
 import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useDashboardLang } from "../../context/DashboardLangContext";
+import { getInternationalEntityLabels } from "../../constants/platformTaxonomy";
 
 const emptyForm = {
     record_type: "contract",
@@ -42,20 +43,7 @@ const InternationalContracts = () => {
     const [saving, setSaving] = useState(false);
     const [deleteTargetId, setDeleteTargetId] = useState(null);
 
-    const entityLabels = {
-        insurance: t("شركة تأمين دولي", "International Insurer", "Assureur international"),
-        hospital: t("مستشفى خارج مصر", "Hospital (Outside Egypt)", "Hôpital (Hors Égypte)"),
-        center: t("مركز طبي", "Medical Center", "Centre médical"),
-        clinic: t("عيادة", "Clinic", "Clinique"),
-        doctor: t("طبيب متعاقد", "Contracted Doctor", "Médecin partenaire"),
-        nursing: t("تمريض", "Nursing", "Soins infirmiers"),
-        radiology: t("أشعة", "Radiology", "Radiologie"),
-        lab: t("معامل تحاليل", "Laboratory", "Laboratoire"),
-        broker: t("وسيط / وكيل طبي", "Broker / Agent", "Courtier / Agent"),
-        tourism_company: t("شركة سياحة", "Tourism Company", "Agence de tourisme"),
-        direct_patient: t("اتفاقية مريض مباشر", "Direct Patient Agreement", "Accord patient direct"),
-        rep_office: t("مكتب تمثيل", "Representative Office", "Bureau de représentation"),
-    };
+    const entityLabels = getInternationalEntityLabels(t);
 
     const loadData = useCallback(async () => {
         setLoading(true);

@@ -8,6 +8,7 @@ import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import SmallLoad from "../../components/SmallLoad/SmallLoad";
 import { useDashboardLang } from "../../context/DashboardLangContext";
+import { getRegionScopeLabels, getUserRoleLabels } from "../../constants/platformTaxonomy";
 
 const emptyForm = {
     name: "",
@@ -34,30 +35,8 @@ const UsersPermissions = () => {
     const [form, setForm] = useState(emptyForm);
     const [saving, setSaving] = useState(false);
 
-    const roleLabels = {
-        admin: t("سوبر أدمن (كامل الصلاحيات)", "Super Admin (Full Access)", "Super Admin (Accès complet)"),
-        manager: t("مدير منصة", "Platform Manager", "Responsable plateforme"),
-        coordinator: t("منسق عام", "General Coordinator", "Coordinateur général"),
-        case_manager: t("مدير حالة طبية", "Medical Case Manager", "Gestionnaire de cas"),
-        accountant: t("محاسب (مالية وعمولات فقط)", "Accountant (Finance Only)", "Comptable"),
-        support: t("دعم فني", "Technical Support", "Support technique"),
-        provider_reviewer: t("مراجع مقدمي خدمة", "Provider Reviewer", "Évaluateur prestataires"),
-        editor: t("محرر محتوى", "Content Editor", "Éditeur de contenu"),
-        user: t("مريض / مستخدم", "Patient / User", "Patient / Utilisateur"),
-        provider: t("مقدم خدمة طبية", "Medical Provider", "Prestataire médical"),
-        broker: t("وسيط / وكالة", "Broker / Agency", "Courtier / Agence"),
-        insurance_company: t("شركة تأمين", "Insurance Company", "Compagnie d'assurance"),
-        complementary_provider: t("مقدم خدمات مكملة", "Complementary Services Provider", "Services complémentaires"),
-        transport_provider: t("مقدم انتقالات وإسعاف", "Transport & Transfer Provider", "Prestataire transport"),
-        nursing_provider: t("مقدم خدمات تمريض", "Nursing Services Provider", "Prestataire soins infirmiers"),
-        translation_provider: t("مقدم ترجمة طبية", "Medical Translation Provider", "Traduction médicale"),
-    };
-
-    const regionScopeLabels = {
-        inside_egypt: t("داخل مصر", "Inside Egypt", "En Égypte"),
-        outside_egypt: t("خارج مصر", "Outside Egypt", "Hors d'Égypte"),
-        both: t("داخل وخارج مصر", "Inside & Outside Egypt", "Égypte & International"),
-    };
+    const roleLabels = getUserRoleLabels(t);
+    const regionScopeLabels = getRegionScopeLabels(t);
 
     const permissionLabels = {
         view_overview: t("عرض الإحصائيات الرئيسية", "View Overview KPIs", "Voir le tableau de bord"),

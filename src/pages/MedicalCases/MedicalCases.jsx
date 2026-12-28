@@ -9,24 +9,14 @@ import { getAuthUser, hasPermission } from "../../utils/CookisAuth";
 import PopupModel from "../../components/PopupModel/PopupModel";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import { useDashboardLang } from "../../context/DashboardLangContext";
+import { getCaseStatusOptions } from "../../constants/platformTaxonomy";
 
 const MedicalCases = () => {
     const { lang, t } = useDashboardLang();
     const user = getAuthUser();
     const canAssign = hasPermission(user, "assign_cases");
 
-    const caseStatuses = [
-        { value: "", label: t("كل الحالات", "All Statuses", "Tous les statuts") },
-        { value: "submitted", label: t("تم التقديم", "Submitted", "Soumis") },
-        { value: "coordinator_review", label: t("مراجعة المنسق", "Coordinator Review", "Révision coordinateur") },
-        { value: "sent_to_providers", label: t("مُرسلة للمستشفيات", "Sent to Providers", "Envoyé aux prestataires") },
-        { value: "quoted", label: t("تم استلام عروض أسعار", "Quoted", "Devis reçu") },
-        { value: "approved", label: t("معتمدة من المريض", "Approved by Patient", "Approuvé par le patient") },
-        { value: "visa_flight", label: t("تأشيرة وطيران", "Visa & Flight", "Visa & Vol") },
-        { value: "in_egypt", label: t("داخل مصر (العلاج)", "In Egypt (Treatment)", "En Égypte (Traitement)") },
-        { value: "completed", label: t("مكتملة", "Completed", "Terminé") },
-        { value: "cancelled", label: t("ملغاة", "Cancelled", "Annulé") },
-    ];
+    const caseStatuses = getCaseStatusOptions(t);
 
     const shareDurations = [
         { value: 12, label: t("12 ساعة", "12 Hours", "12 heures") },
