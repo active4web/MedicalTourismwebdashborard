@@ -13,6 +13,8 @@ const emptyForm = {
     name: "",
     email: "",
     phone: "",
+    country: "",
+    region_scope: "inside_egypt",
     password: "",
     role: "editor",
     permissions: [],
@@ -42,8 +44,19 @@ const UsersPermissions = () => {
         provider_reviewer: t("مراجع مقدمي خدمة", "Provider Reviewer", "Évaluateur prestataires"),
         editor: t("محرر محتوى", "Content Editor", "Éditeur de contenu"),
         user: t("مريض / مستخدم", "Patient / User", "Patient / Utilisateur"),
-        provider: t("مقدم خدمة", "Service Provider", "Prestataire"),
+        provider: t("مقدم خدمة طبية", "Medical Provider", "Prestataire médical"),
         broker: t("وسيط / وكالة", "Broker / Agency", "Courtier / Agence"),
+        insurance_company: t("شركة تأمين", "Insurance Company", "Compagnie d'assurance"),
+        complementary_provider: t("مقدم خدمات مكملة", "Complementary Services Provider", "Services complémentaires"),
+        transport_provider: t("مقدم انتقالات وإسعاف", "Transport & Transfer Provider", "Prestataire transport"),
+        nursing_provider: t("مقدم خدمات تمريض", "Nursing Services Provider", "Prestataire soins infirmiers"),
+        translation_provider: t("مقدم ترجمة طبية", "Medical Translation Provider", "Traduction médicale"),
+    };
+
+    const regionScopeLabels = {
+        inside_egypt: t("داخل مصر", "Inside Egypt", "En Égypte"),
+        outside_egypt: t("خارج مصر", "Outside Egypt", "Hors d'Égypte"),
+        both: t("داخل وخارج مصر", "Inside & Outside Egypt", "Égypte & International"),
     };
 
     const permissionLabels = {
@@ -114,6 +127,8 @@ const UsersPermissions = () => {
             name: row.name || "",
             email: row.email || "",
             phone: row.phone || "",
+            country: row.country || "",
+            region_scope: row.region_scope || "inside_egypt",
             password: "",
             role: row.role || "editor",
             permissions: row.effective_permissions || [],
@@ -216,6 +231,12 @@ const UsersPermissions = () => {
             minWidth: "205px",
         },
         { name: t("الدور", "Role", "Rôle"), selector: (r) => roleLabels[r.role] || r.role, minWidth: "145px", wrap: true },
+        {
+            name: t("النطاق الجغرافي", "Region Scope", "Zone"),
+            selector: (r) => regionScopeLabels[r.region_scope] || regionScopeLabels.inside_egypt,
+            width: "130px",
+            wrap: true,
+        },
         {
             name: t("الصلاحيات", "Permissions", "Permissions"),
             selector: (r) => r.effective_permissions?.length || 0,
@@ -326,19 +347,42 @@ const UsersPermissions = () => {
                             </label>
                         </div>
 
-                        <label>
-                            {t("الدور الوظيفي", "Role", "Rôle")}
-                            <select
-                                value={form.role}
-                                onChange={(e) => handleRoleChange(e.target.value)}
-                            >
-                                {Object.entries(roleLabels).map(([k, v]) => (
-                                    <option key={k} value={k}>
-                                        {v}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                        <div className="grid-2">
+                            <label>
+                                {t("الدور الوظيفي", "Role", "Rôle")}
+                                <select
+                                    value={form.role}
+                                    onChange={(e) => handleRoleChange(e.target.value)}
+                                >
+                                    {Object.entries(roleLabels).map(([k, v]) => (
+                                        <option key={k} value={k}>
+                                            {v}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label>
+                                {t("النطاق الجغرافي (داخل / خارج مصر)", "Geographic Scope (Inside / Outside Egypt)", "Portée géographique")}
+                                <select
+                                    value={form.region_scope}
+                                    onChange={(e) => setForm({ ...form, region_scope: e.target.value })}
+                                >
+                                    {Object.entries(regionScopeLabels).map(([k, v]) => (
+                                        <option key={k} value={k}>
+                                            {v}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label>
+                                {t("الدولة", "Country", "Pays")}
+                                <input
+                                    value={form.country}
+                                    placeholder={t("مثلاً: مصر / السعودية / ألمانيا", "e.g. Egypt / KSA / Germany", "ex. Égypte / France")}
+                                    onChange={(e) => setForm({ ...form, country: e.target.value })}
+                                />
+                            </label>
+                        </div>
 
                         {isAdminRole && (
                             <>

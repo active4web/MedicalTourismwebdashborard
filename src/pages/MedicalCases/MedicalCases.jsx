@@ -43,6 +43,7 @@ const MedicalCases = () => {
     const [approvedProviders, setApprovedProviders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState("");
+    const [crmFilter, setCrmFilter] = useState("");
     const [search, setSearch] = useState("");
     const [selected, setSelected] = useState(null);
     const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
@@ -57,10 +58,25 @@ const MedicalCases = () => {
 
     const [form, setForm] = useState({
         status: "coordinator_review",
+        days_before: 0,
+        days_during: 0,
+        days_after: 0,
+        accommodation_tier: "",
         visa_status: "",
+        visa_type: "",
         flight_details: "",
+        flight_class: "",
+        trip_type: "individual",
         hotel_details: "",
         coordinator_notes: "",
+        crm_stage: "lead",
+        next_followup_at: "",
+        assigned_sales_name: "",
+        crm_notes: "",
+        followup_30d_start_date: "",
+        followup_30d_end_date: "",
+        followup_30d_status: "not_started",
+        followup_30d_notes: "",
     });
     const [assignProviderId, setAssignProviderId] = useState("");
     const [shareDocId, setShareDocId] = useState("");
@@ -73,6 +89,7 @@ const MedicalCases = () => {
         try {
             const params = new URLSearchParams();
             if (statusFilter) params.set("status", statusFilter);
+            if (crmFilter) params.set("crm_stage", crmFilter);
             if (search.trim()) params.set("search", search.trim());
             const qs = params.toString() ? `?${params.toString()}` : "";
             const res = await apiRequest(`/admin/cases${qs}`);
@@ -82,7 +99,7 @@ const MedicalCases = () => {
         } finally {
             setLoading(false);
         }
-    }, [statusFilter, search]);
+    }, [statusFilter, crmFilter, search]);
 
     useEffect(() => {
         loadData();
@@ -121,10 +138,25 @@ const MedicalCases = () => {
         setShareHours(48);
         setForm({
             status: row.status || "submitted",
+            days_before: row.days_before ?? 0,
+            days_during: row.days_during ?? 0,
+            days_after: row.days_after ?? 0,
+            accommodation_tier: row.accommodation_tier || "",
             visa_status: row.visa_status || "",
+            visa_type: row.visa_type || "",
             flight_details: row.flight_details || "",
+            flight_class: row.flight_class || "",
+            trip_type: row.trip_type || "individual",
             hotel_details: row.hotel_details || "",
             coordinator_notes: row.coordinator_notes || "",
+            crm_stage: row.crm_stage || "lead",
+            next_followup_at: row.next_followup_at ? String(row.next_followup_at).slice(0, 16) : "",
+            assigned_sales_name: row.assigned_sales_name || "",
+            crm_notes: row.crm_notes || "",
+            followup_30d_start_date: row.followup_30d_start_date ? String(row.followup_30d_start_date).slice(0, 10) : "",
+            followup_30d_end_date: row.followup_30d_end_date ? String(row.followup_30d_end_date).slice(0, 10) : "",
+            followup_30d_status: row.followup_30d_status || "not_started",
+            followup_30d_notes: row.followup_30d_notes || "",
         });
         loadCaseDetails(row.id);
     };
@@ -134,9 +166,18 @@ const MedicalCases = () => {
         if (!selected) return;
         setSaving(true);
         try {
+            const payload = {
+                ...form,
+                days_before: Number(form.days_before || 0),
+                days_during: Number(form.days_during || 0),
+                days_after: Number(form.days_after || 0),
+                next_followup_at: form.next_followup_at || null,
+                followup_30d_start_date: form.followup_30d_start_date || null,
+                followup_30d_end_date: form.followup_30d_end_date || null,
+            };
             await apiRequest(`/admin/cases/${selected.id}`, {
                 method: "PATCH",
-                body: form,
+                body: payload,
             });
             toast.success(
                 t(
@@ -340,6 +381,15 @@ const MedicalCases = () => {
                         </option>
                     ))}
                 </select>
+                <select value={crmFilter} onChange={(e) => setCrmFilter(e.target.value)}>
+                    <option value="">{t("كل مراحل CRM", "All CRM Stages", "Toutes étapes CRM")}</option>
+                    <option value="lead">{t("عميل محتمل (Lead)", "Lead", "Prospect")}</option>
+                    <option value="qualified">{t("مؤهل (Qualified)", "Qualified", "Qualifié")}</option>
+                    <option value="proposal">{t("عرض سعر (Proposal)", "Proposal", "Proposition")}</option>
+                    <option value="negotiation">{t("تفاوض (Negotiation)", "Negotiation", "Négociation")}</option>
+                    <option value="won">{t("تم الإغلاق بنجاح (Won)", "Won", "Gagné")}</option>
+                    <option value="lost">{t("مغلق بدون إتمام (Lost)", "Lost", "Perdu")}</option>
+                </select>
             </div>
 
             <div className="table">
@@ -446,7 +496,87 @@ const MedicalCases = () => {
                                         {t("تفاصيل الفندق / الإقامة", "Hotel / Accommodation Details", "Détails hôtel / séjour")}
                                         <input value={form.hotel_details} onChange={(e) => setForm({ ...form, hotel_details: e.target.value })} />
                                     </label>
+                                    <label>
+                                        {t("أيام قبل الإجراء", "Days Before Procedure", "Jours avant")}
+                                        <input type="number" min="0" value={form.days_before} onChange={(e) => setForm({ ...form, days_before: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        {t("أيام أثناء العلاج", "Days During Treatment", "Jours pendant")}
+                                        <input type="number" min="0" value={form.days_during} onChange={(e) => setForm({ ...form, days_during: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        {t("أيام النقاهة بعد الإجراء", "Days After (Recovery)", "Jours après")}
+                                        <input type="number" min="0" value={form.days_after} onChange={(e) => setForm({ ...form, days_after: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        {t("نوع الرحلة / القافلة", "Trip / Convoy Type", "Type de voyage")}
+                                        <select value={form.trip_type} onChange={(e) => setForm({ ...form, trip_type: e.target.value })}>
+                                            <option value="individual">{t("مريض فردي", "Individual Patient", "Patient individuel")}</option>
+                                            <option value="group_trip">{t("رحلة علاجية جماعية", "Group Medical Trip", "Voyage de groupe")}</option>
+                                            <option value="medical_convoy">{t("قافلة طبية", "Medical Convoy", "Convoi médical")}</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        {t("نوع التأشيرة", "Visa Type", "Type de visa")}
+                                        <select value={form.visa_type} onChange={(e) => setForm({ ...form, visa_type: e.target.value })}>
+                                            <option value="">—</option>
+                                            <option value="medical_visa">{t("تأشيرة علاجية", "Medical Visa", "Visa médical")}</option>
+                                            <option value="e_visa">{t("تأشيرة إلكترونية (e-Visa)", "e-Visa", "e-Visa")}</option>
+                                            <option value="visa_on_arrival">{t("تأشيرة عند الوصول", "Visa on Arrival", "Visa à l'arrivée")}</option>
+                                            <option value="embassy_sponsored">{t("تأشيرة بعثة/سفارة", "Embassy Sponsored", "Visa ambassade")}</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        {t("درجة الطيران", "Flight Class", "Classe de vol")}
+                                        <select value={form.flight_class} onChange={(e) => setForm({ ...form, flight_class: e.target.value })}>
+                                            <option value="">—</option>
+                                            <option value="economy">{t("اقتصادية", "Economy", "Économique")}</option>
+                                            <option value="business">{t("رجال أعمال", "Business", "Affaires")}</option>
+                                            <option value="first">{t("أولى", "First Class", "Première")}</option>
+                                            <option value="air_ambulance">{t("إسعاف جوي", "Air Ambulance", "Avion sanitaire")}</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        {t("مرحلة مبيعات CRM", "CRM Pipeline Stage", "Étape CRM")}
+                                        <select value={form.crm_stage} onChange={(e) => setForm({ ...form, crm_stage: e.target.value })}>
+                                            <option value="lead">{t("عميل محتمل (Lead)", "Lead", "Prospect")}</option>
+                                            <option value="qualified">{t("مؤهل (Qualified)", "Qualified", "Qualifié")}</option>
+                                            <option value="proposal">{t("عرض سعر (Proposal)", "Proposal", "Proposition")}</option>
+                                            <option value="negotiation">{t("تفاوض (Negotiation)", "Negotiation", "Négociation")}</option>
+                                            <option value="won">{t("تم الإغلاق بنجاح (Won)", "Won", "Gagné")}</option>
+                                            <option value="lost">{t("مغلق بدون إتمام (Lost)", "Lost", "Perdu")}</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        {t("موعد المتابعة القادم (CRM)", "Next CRM Follow-up", "Prochain suivi CRM")}
+                                        <input type="datetime-local" value={form.next_followup_at} onChange={(e) => setForm({ ...form, next_followup_at: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        {t("مسؤول المبيعات / CRM", "Assigned Sales Rep", "Responsable CRM")}
+                                        <input value={form.assigned_sales_name} onChange={(e) => setForm({ ...form, assigned_sales_name: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        {t("حالة متابعة 30 يوم بعد العودة", "30-Day Post-Return Follow-up", "Suivi 30 jours post-retour")}
+                                        <select value={form.followup_30d_status} onChange={(e) => setForm({ ...form, followup_30d_status: e.target.value })}>
+                                            <option value="not_started">{t("لم تبدأ بعد", "Not Started", "Non démarré")}</option>
+                                            <option value="active">{t("نشطة (خلال 30 يوم)", "Active (30-Day Window)", "Actif (30 jours)")}</option>
+                                            <option value="completed">{t("مكتملة", "Completed", "Terminé")}</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        {t("تاريخ بدء متابعة 30 يوم", "30-Day Follow-up Start", "Début suivi 30j")}
+                                        <input type="date" value={form.followup_30d_start_date} onChange={(e) => setForm({ ...form, followup_30d_start_date: e.target.value })} />
+                                    </label>
+                                    <label>
+                                        {t("تاريخ نهاية متابعة 30 يوم", "30-Day Follow-up End", "Fin suivi 30j")}
+                                        <input type="date" value={form.followup_30d_end_date} onChange={(e) => setForm({ ...form, followup_30d_end_date: e.target.value })} />
+                                    </label>
                                 </div>
+
+                                <label>
+                                    {t("ملاحظات متابعة 30 يوم / CRM", "30-Day Follow-up & CRM Notes", "Notes CRM & suivi 30j")}
+                                    <textarea value={form.followup_30d_notes} onChange={(e) => setForm({ ...form, followup_30d_notes: e.target.value })} />
+                                </label>
 
                                 <label>
                                     {t("ملاحظات المنسق العام", "Coordinator Notes", "Notes du coordinateur")}

@@ -9,6 +9,7 @@ import {
     Calculator,
     ClipboardList,
     FileLock2,
+    Globe2,
     Home,
     Layers,
     LifeBuoy,
@@ -73,6 +74,13 @@ const SideBar = ({ onNavigate }) => {
                     title: t("القوى البشرية الطبية", "Medical Staff & Doctors", "Personnel Médical"),
                     icon: <Users size={18} />,
                     path: "/medical-staff",
+                    permission: hasPermission(user, "manage_partners"),
+                },
+                {
+                    id: 22,
+                    title: t("تعاقدات خارج مصر ومكاتب التمثيل", "Intl. Contracts & Offices", "Contrats Internationaux"),
+                    icon: <Globe2 size={18} />,
+                    path: "/international-contracts",
                     permission: hasPermission(user, "manage_partners"),
                 },
                 {
