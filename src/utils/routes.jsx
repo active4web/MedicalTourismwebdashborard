@@ -15,6 +15,7 @@ import CommunicationClients from "../pages/CommunicationClients/CommunicationCli
 import UsersPermissions from "../pages/UsersPermissions/UsersPermissions";
 import NotificationsFaqs from "../pages/NotificationsFaqs/NotificationsFaqs";
 import MedicalCases from "../pages/MedicalCases/MedicalCases";
+import CrmPipeline from "../pages/CrmPipeline/CrmPipeline";
 import ProviderApprovals from "../pages/ProviderApprovals/ProviderApprovals";
 import ProviderTypes from "../pages/ProviderTypes/ProviderTypes";
 import ProviderPackages from "../pages/ProviderPackages/ProviderPackages";
@@ -110,6 +111,14 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="manage_consultations">
                         <MedicalCases />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/crm",
+                element: (
+                    <ProtectedRoute namePerm="manage_consultations">
+                        <CrmPipeline />
                     </ProtectedRoute>
                 ),
             },

@@ -55,3 +55,12 @@ export const getCaseStatusOptions = (t) => [
     { value: "completed", label: t("مكتملة", "Completed", "Terminé") },
     { value: "cancelled", label: t("ملغاة", "Cancelled", "Annulé") },
 ];
+
+export const getCrmStageOptions = (t) => [
+    { value: "lead", label: t("عميل محتمل (Lead)", "Lead", "Prospect"), color: "#0369a1", bg: "#e0f2fe" },
+    { value: "qualified", label: t("مؤهل (Qualified)", "Qualified", "Qualifié"), color: "#6d28d9", bg: "#ede9fe" },
+    { value: "proposal", label: t("عرض سعر (Proposal)", "Proposal", "Proposition"), color: "#b45309", bg: "#fef3c7" },
+    { value: "negotiation", label: t("تفاوض (Negotiation)", "Negotiation", "Négociation"), color: "#c2410c", bg: "#ffedd5" },
+    { value: "won", label: t("تم الإغلاق بنجاح (Won)", "Won", "Gagné"), color: "#15803d", bg: "#dcfce7" },
+    { value: "lost", label: t("مغلق بدون إتمام (Lost)", "Lost", "Perdu"), color: "#b91c1c", bg: "#fee2e2" },
+];

@@ -18,6 +18,7 @@ import {
     PackageCheck,
     Settings as SettingsIcon,
     ShieldCheck,
+    TrendingUp,
     Users,
     Video,
     Wallet,
@@ -115,6 +116,13 @@ const SideBar = ({ onNavigate }) => {
                     title: t("الحالات وعروض الأسعار", "Cases & Quotes", "Dossiers & Devis"),
                     icon: <ClipboardList size={18} />,
                     path: "/medical-cases",
+                    permission: hasPermission(user, "manage_consultations"),
+                },
+                {
+                    id: 23,
+                    title: t("إدارة المبيعات والمتابعة (CRM)", "CRM & Sales Pipeline", "CRM & Suivi"),
+                    icon: <TrendingUp size={18} />,
+                    path: "/crm",
                     permission: hasPermission(user, "manage_consultations"),
                 },
                 {
