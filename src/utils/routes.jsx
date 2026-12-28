@@ -13,6 +13,7 @@ import Packages from "../pages/Packages/Packages";
 import CustomerConsulting from "../pages/CustomerConsulting/CustomerConsulting";
 import CommunicationClients from "../pages/CommunicationClients/CommunicationClients";
 import UsersPermissions from "../pages/UsersPermissions/UsersPermissions";
+import Permissions from "../pages/Permissions/Permissions";
 import NotificationsFaqs from "../pages/NotificationsFaqs/NotificationsFaqs";
 import MedicalCases from "../pages/MedicalCases/MedicalCases";
 import CrmPipeline from "../pages/CrmPipeline/CrmPipeline";
@@ -207,6 +208,14 @@ const routes = createBrowserRouter([
                 element: (
                     <ProtectedRoute namePerm="manage_users">
                         <UsersPermissions />
+                    </ProtectedRoute>
+                ),
+            },
+            {
+                path: "/permissions",
+                element: (
+                    <ProtectedRoute namePerm="manage_users">
+                        <Permissions />
                     </ProtectedRoute>
                 ),
             },

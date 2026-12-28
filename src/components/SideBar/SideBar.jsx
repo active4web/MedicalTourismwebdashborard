@@ -201,9 +201,16 @@ const SideBar = ({ onNavigate }) => {
                 },
                 {
                     id: 8,
-                    title: t("المستخدمين والصلاحيات", "Users & Permissions", "Utilisateurs & Rôles"),
-                    icon: <ShieldCheck size={18} />,
+                    title: t("المستخدمون", "Users", "Utilisateurs"),
+                    icon: <Users size={18} />,
                     path: "/users-permissions",
+                    permission: hasPermission(user, "manage_users"),
+                },
+                {
+                    id: 24,
+                    title: t("مجموعات الصلاحيات", "Permission Groups", "Groupes de Permissions"),
+                    icon: <ShieldCheck size={18} />,
+                    path: "/permissions",
                     permission: hasPermission(user, "manage_users"),
                 },
                 {

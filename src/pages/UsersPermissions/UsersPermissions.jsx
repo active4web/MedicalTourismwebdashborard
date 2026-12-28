@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
-import { Edit, Power, Trash } from "lucide-react";
+import { Edit, Power, ShieldCheck, Trash } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { customStyles } from "../../utils/CoustomStyle";
 import { apiRequest } from "../../api/client";
@@ -18,15 +19,14 @@ const emptyForm = {
     region_scope: "inside_egypt",
     password: "",
     role: "editor",
-    permissions: [],
+    permission_group_id: "",
     is_active: true,
 };
 
 const UsersPermissions = () => {
     const { lang, t } = useDashboardLang();
     const [items, setItems] = useState([]);
-    const [permGroups, setPermGroups] = useState({ admin: [], providers: [], finance: [], content: [] });
-    const [roleDefaults, setRoleDefaults] = useState({});
+    const [availableGroups, setAvailableGroups] = useState([]);
     const [loading, setLoading] = useState(true);
     const [busyId, setBusyId] = useState(null);
     const [deleteTargetId, setDeleteTargetId] = useState(null);
@@ -38,32 +38,11 @@ const UsersPermissions = () => {
     const roleLabels = getUserRoleLabels(t);
     const regionScopeLabels = getRegionScopeLabels(t);
 
-    const permissionLabels = {
-        view_overview: t("عرض الإحصائيات الرئيسية", "View Overview KPIs", "Voir le tableau de bord"),
-        manage_consultations: t("إدارة الاستشارات والحالات", "Manage Consultations & Cases", "Gérer les consultations"),
-        assign_cases: t("توزيع الحالات ومشاركة الملفات الطبية", "Assign Cases & Share Medical Files", "Attribuer dossiers & fichiers"),
-        manage_messages: t("إدارة رسائل التواصل", "Manage Contact Messages", "Gérer les messages"),
-        manage_support_tickets: t("إدارة تذاكر الدعم الفني والمالي", "Manage Support Tickets", "Gérer les tickets support"),
-        manage_users: t("إدارة المستخدمين والأدوار", "Manage Users & Roles", "Gérer utilisateurs & rôles"),
-        manage_settings: t("إعدادات المنصة", "Platform Settings", "Paramètres plateforme"),
-        manage_notifications: t("إشعارات التطبيق", "App Notifications", "Notifications app"),
-        view_audit_logs: t("عرض سجل التدقيق الشامل", "View Full Audit Logs", "Voir journaux d'audit"),
-        export_data: t("تصدير التقارير والبيانات", "Export Reports & Data", "Exporter les données"),
-        hard_delete_records: t("حذف نهائي للسجلات (سوبر أدمن فقط)", "Hard Delete Records (Super Admin)", "Suppression définitive"),
-        view_providers: t("عرض مقدمي الخدمة", "View Providers", "Voir les prestataires"),
-        approve_providers: t("اعتماد / رفض / طلب مستندات مقدمي الخدمة", "Approve / Reject Providers", "Approuver les prestataires"),
-        suspend_providers: t("إيقاف / أرشفة مقدمي الخدمة", "Suspend / Archive Providers", "Suspendre les prestataires"),
-        manage_provider_types: t("إدارة تصنيفات وأنواع مقدمي الخدمة", "Manage Provider Types", "Gérer les types de prestataires"),
-        approve_packages: t("اعتماد باقات وأسعار مقدمي الخدمة", "Approve Provider Packages", "Approuver les forfaits"),
-        view_finance: t("عرض المحاسبة والعمولات والتسويات", "View Finance & Settlements", "Voir la comptabilité"),
-        manage_finance: t("إدارة العمولات والتسويات والمرتجعات", "Manage Finance & Settlements", "Gérer la comptabilité"),
-        manage_categories: t("إدارة الأقسام الرئيسية", "Manage Categories", "Gérer les catégories"),
-        manage_services: t("إدارة الخدمات الطبية", "Manage Medical Services", "Gérer les services"),
-        manage_partners: t("إدارة الشركاء والمستشفيات", "Manage Partners & Hospitals", "Gérer les partenaires"),
-        manage_packages: t("إدارة الباقات العلاجية", "Manage Treatment Packages", "Gérer les forfaits"),
-        manage_faqs: t("إدارة الأسئلة الشائعة", "Manage FAQs", "Gérer les FAQ"),
-        manage_testimonials: t("إدارة آراء المرضى", "Manage Testimonials", "Gérer les témoignages"),
-        manage_sliders: t("إدارة السلايدر الرئيسي", "Manage Sliders", "Gérer les bannières"),
+    const getGroupName = (g) => {
+        if (!g) return "—";
+        if (lang === "en") return g.name_en || g.name_ar;
+        if (lang === "fr") return g.name_fr || g.name_en || g.name_ar;
+        return g.name_ar;
     };
 
     const loadData = useCallback(async () => {
@@ -71,15 +50,7 @@ const UsersPermissions = () => {
         try {
             const res = await apiRequest("/admin/users");
             setItems(res.data?.items || []);
-            const hiddenPerms = new Set(["manage_categories", "manage_testimonials", "manage_sliders"]);
-            const rawGroups = res.data?.permission_groups || { admin: [], providers: [], finance: [], content: [] };
-            setPermGroups({
-                admin: (rawGroups.admin || []).filter((p) => !hiddenPerms.has(p)),
-                providers: (rawGroups.providers || []).filter((p) => !hiddenPerms.has(p)),
-                finance: (rawGroups.finance || []).filter((p) => !hiddenPerms.has(p)),
-                content: (rawGroups.content || []).filter((p) => !hiddenPerms.has(p)),
-            });
-            setRoleDefaults(res.data?.role_defaults || {});
+            setAvailableGroups(res.data?.available_permission_groups || []);
         } catch (err) {
             toast.error(err.message);
         } finally {
@@ -93,10 +64,7 @@ const UsersPermissions = () => {
 
     const openCreate = () => {
         setEditingId(null);
-        setForm({
-            ...emptyForm,
-            permissions: roleDefaults.editor || [],
-        });
+        setForm(emptyForm);
         setShowPopup(true);
     };
 
@@ -110,34 +78,20 @@ const UsersPermissions = () => {
             region_scope: row.region_scope || "inside_egypt",
             password: "",
             role: row.role || "editor",
-            permissions: row.effective_permissions || [],
+            permission_group_id: row.permission_group_id ? String(row.permission_group_id) : "",
             is_active: Boolean(row.is_active),
         });
         setShowPopup(true);
-    };
-
-    const handleRoleChange = (nextRole) => {
-        const defaults = roleDefaults[nextRole] || [];
-        setForm((prev) => ({ ...prev, role: nextRole, permissions: defaults }));
-    };
-
-    const togglePerm = (perm) => {
-        setForm((prev) => {
-            const exists = prev.permissions.includes(perm);
-            return {
-                ...prev,
-                permissions: exists
-                    ? prev.permissions.filter((p) => p !== perm)
-                    : [...prev.permissions, perm],
-            };
-        });
     };
 
     const handleSave = async (e) => {
         e.preventDefault();
         setSaving(true);
         try {
-            const payload = { ...form };
+            const payload = {
+                ...form,
+                permission_group_id: form.permission_group_id ? Number(form.permission_group_id) : null,
+            };
             if (editingId && !payload.password) delete payload.password;
 
             if (editingId) {
@@ -146,12 +100,12 @@ const UsersPermissions = () => {
                     body: payload,
                 });
                 toast.success(
-                    t("تم تحديث المستخدم والصلاحيات.", "User & permissions updated.", "Utilisateur et permissions mis à jour.")
+                    t("تم تحديث بيانات المستخدم ومجموعة الصلاحيات.", "User & permission group updated.", "Utilisateur mis à jour.")
                 );
             } else {
                 await apiRequest("/admin/users", { method: "POST", body: payload });
                 toast.success(
-                    t("تم إنشاء المستخدم بنجاح.", "User created successfully.", "Utilisateur créé avec succès.")
+                    t("تم إنشاء المستخدم وربطه بالمجموعة بنجاح.", "User created and linked to group.", "Utilisateur créé avec succès.")
                 );
             }
             setShowPopup(false);
@@ -207,20 +161,29 @@ const UsersPermissions = () => {
                     {r.email}
                 </span>
             ),
-            minWidth: "205px",
+            minWidth: "200px",
         },
-        { name: t("الدور", "Role", "Rôle"), selector: (r) => roleLabels[r.role] || r.role, minWidth: "145px", wrap: true },
+        { name: t("الدور", "Role", "Rôle"), selector: (r) => roleLabels[r.role] || r.role, minWidth: "140px", wrap: true },
         {
-            name: t("النطاق الجغرافي", "Region Scope", "Zone"),
-            selector: (r) => regionScopeLabels[r.region_scope] || regionScopeLabels.inside_egypt,
-            width: "130px",
+            name: t("مجموعة الصلاحيات", "Permission Group", "Groupe de permissions"),
+            cell: (r) =>
+                r.permission_group ? (
+                    <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, background: "#eff6ff", color: "#1d4ed8" }}>
+                        {getGroupName(r.permission_group)}
+                    </span>
+                ) : (
+                    <span style={{ color: "#94a3b8", fontSize: 12.5 }}>
+                        {r.role === "admin" ? t("كامل الصلاحيات", "Full Access", "Complet") : t("افتراضي الدور", "Role Default", "Par défaut")}
+                    </span>
+                ),
+            minWidth: "165px",
             wrap: true,
         },
         {
-            name: t("الصلاحيات", "Permissions", "Permissions"),
-            selector: (r) => r.effective_permissions?.length || 0,
-            width: "110px",
-            center: true,
+            name: t("النطاق الجغرافي", "Region Scope", "Zone"),
+            selector: (r) => regionScopeLabels[r.region_scope] || regionScopeLabels.inside_egypt,
+            width: "125px",
+            wrap: true,
         },
         {
             name: t("الحالة", "Status", "Statut"),
@@ -229,7 +192,7 @@ const UsersPermissions = () => {
                     {r.is_active ? t("نشط", "Active", "Actif") : t("معطّل", "Disabled", "Inactif")}
                 </span>
             ),
-            width: "90px",
+            width: "85px",
         },
         {
             name: t("التحكم", "Actions", "Actions"),
@@ -263,8 +226,29 @@ const UsersPermissions = () => {
     return (
         <div className="users-permissions-page">
             <div className="head-page">
-                <h2>{t("المستخدمين والصلاحيات", "Users & Permissions", "Utilisateurs & Permissions")} ({items.length})</h2>
-                <button onClick={openCreate}>{t("إضافة مستخدم", "Add User", "Ajouter un utilisateur")}</button>
+                <h2>{t("إدارة المستخدمين", "Users Management", "Gestion des Utilisateurs")} ({items.length})</h2>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <Link
+                        to="/permissions"
+                        style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 6,
+                            padding: "9px 14px",
+                            borderRadius: 10,
+                            background: "#eff6ff",
+                            color: "#00204a",
+                            border: "1px solid #bfdbfe",
+                            textDecoration: "none",
+                            fontWeight: 700,
+                            fontSize: 13.5,
+                        }}
+                    >
+                        <ShieldCheck size={16} />
+                        {t("إدارة مجموعات الصلاحيات", "Manage Permission Groups", "Groupes de permissions")}
+                    </Link>
+                    <button onClick={openCreate}>{t("إضافة مستخدم", "Add User", "Ajouter un utilisateur")}</button>
+                </div>
             </div>
 
             <div className="table">
@@ -283,7 +267,7 @@ const UsersPermissions = () => {
                     <form className="mt-modal-form" onSubmit={handleSave}>
                         <h2>
                             {editingId
-                                ? t("تعديل المستخدم والصلاحيات", "Edit User & Permissions", "Modifier utilisateur & permissions")
+                                ? t("تعديل المستخدم وربط المجموعة", "Edit User & Permission Group", "Modifier l'utilisateur")
                                 : t("إضافة مستخدم جديد", "Add New User", "Ajouter un utilisateur")}
                         </h2>
                         <div className="grid-2">
@@ -324,14 +308,11 @@ const UsersPermissions = () => {
                                     required={!editingId}
                                 />
                             </label>
-                        </div>
-
-                        <div className="grid-2">
                             <label>
                                 {t("الدور الوظيفي", "Role", "Rôle")}
                                 <select
                                     value={form.role}
-                                    onChange={(e) => handleRoleChange(e.target.value)}
+                                    onChange={(e) => setForm({ ...form, role: e.target.value })}
                                 >
                                     {Object.entries(roleLabels).map(([k, v]) => (
                                         <option key={k} value={k}>
@@ -341,7 +322,7 @@ const UsersPermissions = () => {
                                 </select>
                             </label>
                             <label>
-                                {t("النطاق الجغرافي (داخل / خارج مصر)", "Geographic Scope (Inside / Outside Egypt)", "Portée géographique")}
+                                {t("النطاق الجغرافي (داخل / خارج مصر)", "Geographic Scope", "Portée géographique")}
                                 <select
                                     value={form.region_scope}
                                     onChange={(e) => setForm({ ...form, region_scope: e.target.value })}
@@ -361,79 +342,28 @@ const UsersPermissions = () => {
                                     onChange={(e) => setForm({ ...form, country: e.target.value })}
                                 />
                             </label>
+                            {isAdminRole && (
+                                <label>
+                                    {t("اسم مجموعة الصلاحيات", "Permission Group Name", "Groupe de permissions")}
+                                    <select
+                                        value={form.permission_group_id}
+                                        disabled={form.role === "admin"}
+                                        onChange={(e) => setForm({ ...form, permission_group_id: e.target.value })}
+                                    >
+                                        <option value="">
+                                            {form.role === "admin"
+                                                ? t("سوبر أدمن — كامل الصلاحيات تلقائياً", "Super Admin — Full Access", "Super Admin — Accès complet")
+                                                : t("— اختر مجموعة صلاحيات —", "— Select Permission Group —", "— Choisir un groupe —")}
+                                        </option>
+                                        {availableGroups.map((g) => (
+                                            <option key={g.id} value={g.id}>
+                                                {getGroupName(g)} ({(g.permissions || []).length})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
                         </div>
-
-                        {isAdminRole && (
-                            <>
-                                <div className="perm-group">
-                                    <h4>{t("صلاحيات الإدارة", "Admin Permissions", "Permissions admin")}</h4>
-                                    <div className="perm-grid">
-                                        {permGroups.admin.map((p) => (
-                                            <label className="checkbox-row" key={p}>
-                                                <input
-                                                    type="checkbox"
-                                                    disabled={form.role === "admin"}
-                                                    checked={form.role === "admin" || form.permissions.includes(p)}
-                                                    onChange={() => togglePerm(p)}
-                                                />
-                                                {permissionLabels[p] || p}
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="perm-group">
-                                    <h4>{t("صلاحيات مقدمي الخدمة والباقات", "Providers & Packages Permissions", "Permissions prestataires & forfaits")}</h4>
-                                    <div className="perm-grid">
-                                        {(permGroups.providers || []).map((p) => (
-                                            <label className="checkbox-row" key={p}>
-                                                <input
-                                                    type="checkbox"
-                                                    disabled={form.role === "admin"}
-                                                    checked={form.role === "admin" || form.permissions.includes(p)}
-                                                    onChange={() => togglePerm(p)}
-                                                />
-                                                {permissionLabels[p] || p}
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="perm-group">
-                                    <h4>{t("صلاحيات المحاسبة والعمولات", "Finance & Commissions Permissions", "Permissions comptabilité")}</h4>
-                                    <div className="perm-grid">
-                                        {(permGroups.finance || []).map((p) => (
-                                            <label className="checkbox-row" key={p}>
-                                                <input
-                                                    type="checkbox"
-                                                    disabled={form.role === "admin"}
-                                                    checked={form.role === "admin" || form.permissions.includes(p)}
-                                                    onChange={() => togglePerm(p)}
-                                                />
-                                                {permissionLabels[p] || p}
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="perm-group">
-                                    <h4>{t("صلاحيات إدارة المحتوى", "Content Management Permissions", "Permissions contenu")}</h4>
-                                    <div className="perm-grid">
-                                        {permGroups.content.map((p) => (
-                                            <label className="checkbox-row" key={p}>
-                                                <input
-                                                    type="checkbox"
-                                                    disabled={form.role === "admin"}
-                                                    checked={form.role === "admin" || form.permissions.includes(p)}
-                                                    onChange={() => togglePerm(p)}
-                                                />
-                                                {permissionLabels[p] || p}
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-                            </>
-                        )}
 
                         <button type="submit" disabled={saving}>
                             {saving ? t("جاري الحفظ...", "Saving...", "Enregistrement...") : t("حفظ", "Save", "Enregistrer")}
